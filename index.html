@@ -140,6 +140,8 @@ nav.tabs button.on{color:var(--accent)}
 .media{display:grid;gap:3px}.media.multi{grid-template-columns:1fr 1fr}
 .media .mi{display:block;width:100%;max-height:520px;object-fit:cover;background:#000}
 .media.multi .mi{aspect-ratio:1;height:100%}
+.cam{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cam .btn{min-height:56px;font-size:15px;padding:0 10px}
 .thumbs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
 .thumbs:empty{display:none}
 .th{position:relative;border-radius:12px;overflow:hidden;aspect-ratio:1;background:var(--ice)}
@@ -611,8 +613,10 @@ function entrySheet(id) {
   sheet(`<h2>${id ? 'עריכת תיעוד' : 'מה היה היום?'}</h2>
     <div class="field"><label>איזה יום?</label><div class="seg" id="f_day">${DAYS.map(d => `<button type="button" class="${d.n === e.day ? 'on' : ''}" data-v="${d.n}">${weekday(d.date)} ${fmtDate(d.date)}</button>`).join('')}</div></div>
     <div class="field"><label>ספרו בכמה מילים</label><textarea id="f_text" placeholder="הירידה הראשונה, מי נפל, מה אכלנו…">${esc(e.text)}</textarea></div>
-    <div class="field"><label>תמונות וסרטונים</label><label class="btn sec block" style="font-weight:700">📷 🎬 לבחור תמונות וסרטונים<input id="f_files" type="file" accept="image/*,video/*" multiple hidden></label>
-      <div class="muted small" style="margin-top:6px">סרטון עד 50MB (בערך דקה). אפשר לבחור כמה בבת אחת.</div>
+    <div class="field"><label>תמונות וסרטונים</label>
+      <div class="cam"><label class="btn">📷 לצלם תמונה<input class="f_in" type="file" accept="image/*" capture="environment" hidden></label><label class="btn">🎬 לצלם סרטון<input class="f_in" type="file" accept="video/*" capture="environment" hidden></label></div>
+      <label class="btn sec block" style="font-weight:700;margin-top:8px">🖼️ לבחור מהגלריה<input class="f_in" type="file" accept="image/*,video/*" multiple hidden></label>
+      <div class="muted small" style="margin-top:6px">סרטון עד 50MB (בערך דקה). מהגלריה אפשר לבחור כמה בבת אחת.</div>
       <div class="thumbs" id="f_thumbs"></div><div class="small" id="f_status" style="margin-top:6px;font-weight:700;color:var(--blue)"></div></div>
     <div class="acts">${id ? `<button class="btn sec" data-x="del">מחיקה</button>` : ''}<button class="btn" data-x="save">שמירה</button></div>`, (s) => {
     segBind(s, '#f_day');
@@ -623,7 +627,7 @@ function entrySheet(id) {
       save.disabled = busy > 0; save.textContent = busy > 0 ? 'מעלה…' : 'שמירה'; save.style.opacity = busy > 0 ? .6 : 1;
     };
     draw();
-    s.querySelector('#f_files').onchange = async (ev) => {
+    s.querySelectorAll('.f_in').forEach(inp => inp.onchange = async (ev) => {
       const files = [...ev.target.files]; ev.target.value = '';
       for (const f of files) {
         const isVideo = f.type.startsWith('video/') || /\.(mov|mp4|webm)$/i.test(f.name);
@@ -645,7 +649,7 @@ function entrySheet(id) {
         } catch (err) { toast(navigator.onLine ? 'ההעלאה נכשלה. נסו שוב' : 'אין אינטרנט. נסו שוב כשיש קליטה'); }
         busy--; status.textContent = ''; if (document.body.contains(s)) draw();
       }
-    };
+    });
     save.onclick = () => {
       if (busy > 0) return;
       const text = s.querySelector('#f_text').value.trim();
