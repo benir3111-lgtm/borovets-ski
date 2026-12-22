@@ -188,6 +188,9 @@ nav.tabs button.on{color:var(--accent)}
 .team{text-align:center}.team-n{font-weight:800;color:var(--cc);font-size:17px}.team-s{font-size:52px;font-weight:900;color:var(--cc);line-height:1}
 .team .bar{height:8px;margin:6px 0 4px}
 .vs{font-weight:900;color:var(--muted);font-size:14px;background:var(--ice);border-radius:50%;width:40px;height:40px;display:grid;place-items:center}
+.qm-btn{padding:7px 12px;border-radius:99px;background:var(--ice);color:var(--navy);font-weight:700;font-size:13px}
+.qman{margin-top:12px}
+.qedit{display:flex;align-items:center;gap:8px;margin-bottom:8px}.qedit input[type=radio]{width:22px;height:22px;flex:none;accent-color:var(--ok)}.qedit .q_opt{flex:1}
 .qopts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .qopt{min-height:54px;border-radius:14px;border:2px solid var(--line);background:#fff;font-weight:700;padding:6px 8px}
 .qopt:active{background:var(--ice)}
@@ -851,18 +854,23 @@ function gameView() {
   const sc = scores(); const mh = myHH(); const chs = allChallenges();
   const [a, b] = HH; const lead = sc[a.id].total === sc[b.id].total ? null : (sc[a.id].total > sc[b.id].total ? a.id : b.id);
   const max = Math.max(1, sc[a.id].total, sc[b.id].total);
-  const qi = QUIZ.findIndex((q, i) => !get('qa_' + i + '_' + me));
-  const answered = QUIZ.length - QUIZ.filter((q, i) => !get('qa_' + i + '_' + me)).length;
+  const QL = quizList();
+  const qi = QL.findIndex(x => !get('qa_' + x.qid + '_' + me));
+  const answered = QL.filter(x => get('qa_' + x.qid + '_' + me)).length;
   const team = h => `<div class="team" style="--cc:${h.color}"><div class="team-n">${lead === h.id ? '👑 ' : ''}${esc(h.short)}</div><div class="team-s">${sc[h.id].total}</div><div class="bar"><i style="width:${sc[h.id].total / max * 100}%;background:${h.color}"></i></div><div class="small muted">${sc[h.id].ch} מאתגרים · ${sc[h.id].qz} מהחידון</div></div>`;
   let quiz;
-  if (qi < 0) quiz = `<div class="empty" style="padding:10px">ענית על כל ${QUIZ.length} השאלות! 🎉</div>`;
-  else { const [q, opts] = QUIZ[qi]; quiz = `<div class="muted small" style="font-weight:700">שאלה ${qi + 1} מתוך ${QUIZ.length} · תשובה נכונה = 5 נקודות למשפחה</div><h3 style="margin:8px 0 12px;font-size:19px">${esc(q)}</h3><div class="qopts">${opts.map((o, i) => `<button class="qopt" data-qa="${qi}" data-pick="${i}">${esc(o)}</button>`).join('')}</div>`; }
+  if (qi < 0) quiz = `<div class="empty" style="padding:10px">ענית על כל ${QL.length} השאלות! 🎉</div>`;
+  else { const x = QL[qi]; quiz = `<div class="muted small" style="font-weight:700">שאלה ${answered + 1} מתוך ${QL.length} · תשובה נכונה = 5 נקודות למשפחה</div><h3 style="margin:8px 0 12px;font-size:19px">${esc(x.q)}</h3><div class="qopts">${x.opts.map((o, i) => `<button class="qopt" data-qa="${x.qid}" data-pick="${i}">${esc(o)}</button>`).join('')}</div>`; }
+  const hiddenN = QUIZ.filter((x, i) => (get('qqb_' + i) || {}).hidden).length;
+  const manage = ui.qm ? `<section class="list qman">${QL.map((x, n) => `<div class="row"><span class="av" style="background:var(--ice);color:var(--navy);font-size:13px">${n + 1}</span><div class="main"><div class="t">${esc(x.q)}</div><div class="sub"><span style="color:var(--ok);font-weight:700">✓ ${esc(x.opts[x.right])}</span>${x.custom ? '<span class="pill" style="background:#fff1e6;color:var(--accent)">שאלה שלכם</span>' : ''}</div></div><button class="more" data-act="delQ" data-id="${x.qid}" aria-label="מחיקה">🗑️</button><button class="more" data-act="editQ" data-id="${x.qid}" aria-label="עריכה">✏️</button></div>`).join('')}</section>
+    <div style="display:flex;gap:8px;margin-bottom:14px"><button class="btn block" data-act="addQ">+ שאלה חדשה</button>${hiddenN ? `<button class="btn sec" data-act="restoreQ">להחזיר ${hiddenN} שמחקתם</button>` : ''}</div>` : '';
   return hero('אתגר המשפחות 🏆', 'שוורץ נגד רוזנטל · אוספים נקודות כל הטיול') + `
   <main class="wrap pull">
     <section class="card"><div class="teams">${team(a)}<div class="vs">VS</div>${team(b)}</div>
       <p class="muted small" style="margin:10px 0 0;text-align:center">${lead ? '👑 ' + esc(hhById(lead).name) + ' מובילים!' : 'תיקו! מי יוביל?'}</p></section>
-    <div class="sec-title"><h2>🧠 חידון בולגריה</h2><span class="muted small">${answered}/${QUIZ.length}</span></div>
+    <div class="sec-title"><h2>🧠 חידון בולגריה</h2><button class="qm-btn" data-act="toggleQM">${ui.qm ? '✓ סיום' : '✏️ ניהול שאלות'}</button></div>
     <section class="card" id="quiz">${quiz}</section>
+    ${manage}
     <div class="sec-title"><h2>🎯 אתגרים</h2><span class="muted small">לוחצים כשהמשפחה עשתה</span></div>
     <section class="list">${chs.map(c => {
       const mine = chDone(c.id, mh);
@@ -886,10 +894,41 @@ function chSheet(id) {
     if (!id) setTimeout(() => s.querySelector('#c_text').focus(), 250);
   });
 }
-function answerQuiz(qi, pick) {
-  const [q, opts, right] = QUIZ[qi]; const ok = pick === right;
-  put('qa_' + qi + '_' + me, { t: 'qa', q: qi, who: me, hh: myHH(), pick, ok });
-  toast(ok ? '✓ נכון! +5 נקודות ל' + hhById(myHH()).name : '✗ לא נכון. התשובה: ' + opts[right]);
+function quizList() {
+  const base = QUIZ.map(([q, opts, right], i) => { const o = get('qqb_' + i); if (o && o.hidden) return null; const b = o || { q, opts, right }; return { qid: String(i), q: b.q, opts: b.opts, right: +b.right, builtin: true }; }).filter(Boolean);
+  return base.concat(all('qqc').sort((a, b) => (a.ts || 0) - (b.ts || 0)).map(c => ({ qid: c.id, q: c.q, opts: c.opts, right: +c.right, custom: true })));
+}
+function answerQuiz(qid, pick) {
+  const x = quizList().find(y => y.qid === qid); if (!x) return; const ok = pick === x.right;
+  put('qa_' + qid + '_' + me, { t: 'qa', q: qid, who: me, hh: myHH(), pick, ok });
+  toast(ok ? '✓ נכון! +5 נקודות ל' + hhById(myHH()).name : '✗ לא נכון. התשובה: ' + x.opts[x.right]);
+}
+function qDelete(qid) {
+  const x = quizList().find(y => y.qid === qid); if (!x) return;
+  if (x.builtin) { const id = 'qqb_' + qid; const prev = store.rows.get(id); put(id, { t: 'qqb', q: x.q, opts: x.opts, right: x.right, hidden: true }); toast('השאלה נמחקה', () => prev && !prev.deleted ? put(id, prev.data) : put(id, get(id), true)); }
+  else del(qid, 'השאלה נמחקה');
+}
+function qSheet(qid) {
+  const x = qid ? quizList().find(y => y.qid === qid) : { q: '', opts: ['', '', '', ''], right: 0 };
+  if (!x) return;
+  sheet(`<h2>${qid ? 'עריכת שאלה' : 'שאלה חדשה לחידון'}</h2>
+    <div class="field"><label>השאלה</label><input id="q_q" value="${esc(x.q)}" placeholder="למשל: מה שם המלון שלנו?"></div>
+    <div class="field"><label>4 תשובות · מסמנים את הנכונה</label>${x.opts.map((o, i) => `<label class="qedit"><input type="radio" name="q_right" value="${i}" ${i === x.right ? 'checked' : ''}><input class="q_opt" value="${esc(o)}" placeholder="תשובה ${i + 1}"></label>`).join('')}</div>
+    <div class="acts">${qid ? `<button class="btn sec" data-x="del">מחיקה</button>` : ''}<button class="btn" data-x="save">שמירה</button></div>`, (s) => {
+    s.querySelector('[data-x="save"]').onclick = () => {
+      const q = s.querySelector('#q_q').value.trim(); const opts = [...s.querySelectorAll('.q_opt')].map(i => i.value.trim());
+      if (!q) { s.querySelector('#q_q').focus(); return; }
+      const empty = opts.findIndex(o => !o); if (empty >= 0) { s.querySelectorAll('.q_opt')[empty].focus(); toast('צריך למלא את כל 4 התשובות'); return; }
+      const right = +s.querySelector('input[name="q_right"]:checked').value;
+      closeSheet();
+      if (x.builtin) put('qqb_' + qid, { t: 'qqb', q, opts, right });
+      else put(qid || 'qqc_' + rid(), { t: 'qqc', q, opts, right, by: me, ts: (qid && get(qid) || {}).ts || Date.now() });
+      toast('✓ השאלה נשמרה');
+    };
+    const d = s.querySelector('[data-x="del"]');
+    if (d) d.onclick = () => { closeSheet(); qDelete(qid); };
+    if (!qid) setTimeout(() => s.querySelector('#q_q').focus(), 250);
+  });
 }
 
 /* ---------- הוצאות: כל משפחה בנפרד ---------- */
@@ -1108,7 +1147,7 @@ function toast(msg, undo) {
 
 function bind() {
   const A = {
-    who: whoSheet, flights: infoSheet, addGear: () => gearSheet(), addRem: () => remSheet(), addEntry: () => entrySheet(), addExp: () => expSheet(), addCh: () => chSheet(),
+    who: whoSheet, flights: infoSheet, addGear: () => gearSheet(), addRem: () => remSheet(), addEntry: () => entrySheet(), addExp: () => expSheet(), addCh: () => chSheet(), addQ: () => qSheet(), toggleQM: () => { ui.qm = !ui.qm; render(); }, restoreQ: () => { QUIZ.forEach((x, i) => { const o = get('qqb_' + i); if (o && o.hidden) put('qqb_' + i, o, true, true); }); render(); flush(); toast('השאלות חזרו'); },
     editSummary: summaryTextSheet, mySum: mySumSheet, shareSum: shareSummary,
     toggleDone: () => { ui.remShowDone = !ui.remShowDone; render(); }
   };
@@ -1119,12 +1158,14 @@ function bind() {
     if (a === 'editEntry') return entrySheet(id);
     if (a === 'editExp') return expSheet(id);
     if (a === 'editCh') return chSheet(id);
+    if (a === 'editQ') return qSheet(id);
+    if (a === 'delQ') return qDelete(id);
     if (a === 'claim') return upd(id, { by: myHH() });
     A[a] && A[a]();
   });
   document.querySelectorAll('[data-cat]').forEach(b => b.onclick = () => { ui.cat = b.dataset.cat; render(); });
   document.querySelectorAll('[data-ch]').forEach(b => b.onclick = () => { const id = 'cd_' + b.dataset.ch + '_' + myHH(); const cur = get(id); if (cur) del(id, 'הסימון בוטל'); else { put(id, { t: 'chdone', ch: b.dataset.ch, hh: myHH(), by: me, ts: Date.now() }); toast('🎉 כל הכבוד! נקודות ל' + hhById(myHH()).name); } });
-  document.querySelectorAll('[data-qa]').forEach(b => b.onclick = () => answerQuiz(+b.dataset.qa, +b.dataset.pick));
+  document.querySelectorAll('[data-qa]').forEach(b => b.onclick = () => answerQuiz(b.dataset.qa, +b.dataset.pick));
   document.querySelectorAll('[data-chk]').forEach(b => b.onclick = () => {
     const g = { id: b.dataset.chk }; const hh = b.dataset.hh; const cid = chkId(g, hh); const cur = get(cid);
     put(cid, { t: 'chk', v: !(cur && cur.v), by: me });
