@@ -92,7 +92,12 @@ h1,h2,h3{margin:0;line-height:1.15}
 /* Lists */
 .filters{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;scrollbar-width:none}
 .fchip{flex:none;padding:8px 14px;border-radius:99px;background:#fff;border:1.5px solid var(--line);font-weight:700;font-size:14px;color:var(--navy)}
-.fchip.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.fchip{border-color:color-mix(in srgb,var(--cc,#0b1f3a) 35%,#fff);color:var(--cc,var(--navy))}
+.fchip.on{background:var(--cc,var(--navy));border-color:var(--cc,var(--navy));color:#fff}
+.list.cat{border-top:5px solid var(--cc)}
+.list.cat h4{display:flex;justify-content:space-between;align-items:center;color:var(--cc);font-size:15px;font-weight:800;padding:12px 16px 8px;background:color-mix(in srgb,var(--cc) 8%,#fff)}
+.list.cat h4 span{font-size:11px;font-weight:700;color:#fff;background:var(--cc);padding:2px 8px;border-radius:99px}
+.list.cat .chk.on{background:var(--cc);border-color:var(--cc)}
 .fchip .n{opacity:.6;font-weight:500;margin-right:4px}
 .list{background:#fff;border-radius:var(--r);box-shadow:var(--sh);overflow:hidden;margin-bottom:14px}
 .list h4{margin:0;padding:12px 16px 4px;font-size:13px;color:var(--muted);font-weight:700}
@@ -199,6 +204,10 @@ nav.tabs button.on{color:var(--accent)}
 .sheet .acts .btn{flex:1}
 @keyframes up{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
 @keyframes fade{from{opacity:0}}
+#app.slide-r{animation:slr .25s ease-out}#app.slide-l{animation:sll .25s ease-out}
+@keyframes slr{from{transform:translateX(-40px);opacity:.3}to{transform:none;opacity:1}}
+@keyframes sll{from{transform:translateX(40px);opacity:.3}to{transform:none;opacity:1}}
+html,body{overflow-x:hidden}
 
 .toast{position:fixed;bottom:calc(96px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:12px 16px;border-radius:14px;z-index:60;display:flex;gap:14px;align-items:center;font-weight:500;box-shadow:var(--sh);max-width:92vw}
 .toast button{color:var(--accent2);font-weight:800}
@@ -253,6 +262,9 @@ const DAYS = [
   { n: 5, date: '2027-01-21', title: 'חוזרים הביתה', sub: 'טיסה בישראייר' }
 ];
 const CATS = ['בגדי סקי', 'בגדים', 'מסמכים', 'אוכל', 'בריאות', 'חשמל', 'כללי'];
+const CAT_STYLE = { 'בגדי סקי': ['#2f7bff', '⛷️'], 'בגדים': ['#8b5cf6', '👕'], 'מסמכים': ['#0ea5a4', '🛂'], 'אוכל': ['#ff5a1f', '🍫'], 'בריאות': ['#e5484d', '💊'], 'חשמל': ['#eab308', '🔌'], 'כללי': ['#64748b', '🎒'] };
+function catColor(c) { return (CAT_STYLE[c] || ['#0b1f3a'])[0]; }
+function catIcon(c) { return (CAT_STYLE[c] || ['', ''])[1]; }
 const WEEK = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];
 
 function hhById(id) { return HH.find(h => h.id === id) || HH[0]; }
@@ -394,6 +406,27 @@ let view = (location.hash || '#home').slice(1);
 let ui = { cat: 'הכל', day: null, remShowDone: false };
 window.addEventListener('hashchange', () => { view = (location.hash || '#home').slice(1); render(); scrollTo(0, 0); });
 document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => { location.hash = b.dataset.v; });
+/* הזזה באצבע בין המסכים. בעברית המסך הבא נמצא משמאל, אז מושכים ימינה כדי להתקדם */
+const TAB_ORDER = ['home', 'gear', 'rem', 'journal', 'info'];
+let swipeFrom = null, slideDir = 0;
+document.addEventListener('touchstart', e => {
+  const t = e.touches[0];
+  if (e.touches.length !== 1 || document.querySelector('.scrim') || !me || !TRIP_KEY ||
+      e.target.closest('.filters,.days,.weather,.thumbs,video,input,textarea,select,.seg')) { swipeFrom = null; return; }
+  swipeFrom = { x: t.clientX, y: t.clientY, at: Date.now() };
+}, { passive: true });
+document.addEventListener('touchend', e => {
+  if (!swipeFrom) return;
+  const t = e.changedTouches[0], dx = t.clientX - swipeFrom.x, dy = t.clientY - swipeFrom.y;
+  const quick = Date.now() - swipeFrom.at < 700; swipeFrom = null;
+  if (!quick || Math.abs(dx) < 70 || Math.abs(dy) > Math.abs(dx) * 0.6) return;
+  const main = view.split('/')[0] === 'summary' ? 'journal' : view.split('/')[0];
+  const i = TAB_ORDER.indexOf(main); if (i < 0) return;
+  const next = i + (dx > 0 ? 1 : -1);
+  if (next < 0 || next >= TAB_ORDER.length) return;
+  slideDir = dx > 0 ? 1 : -1;
+  location.hash = TAB_ORDER[next];
+}, { passive: true });
 
 function render() {
   if (document.querySelector('.scrim')) { pendingRender = true; return; }
@@ -407,6 +440,7 @@ function render() {
   tabs.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === (main === 'summary' ? 'journal' : main)));
   const views = { home: homeView, gear: gearView, rem: remView, journal: journalView, info: infoView, summary: summaryView };
   app.innerHTML = (views[main] || homeView)();
+  if (slideDir) { app.classList.remove('slide-l', 'slide-r'); void app.offsetWidth; app.classList.add(slideDir > 0 ? 'slide-r' : 'slide-l'); slideDir = 0; }
   bind();
 }
 let pendingRender = false;
@@ -479,8 +513,8 @@ function gearView() {
   const groups = CATS.map(c => [c, shown.filter(g => g.cat === c).sort((a, b) => (a.ts || 0) - (b.ts || 0))]).filter(x => x[1].length);
   return hero('מה מביאים 🎒', 'כל משפחה מסמנת מה ארזה. באוכל – מסמנים מי מביא') + `
   <main class="wrap pull">
-    <div class="filters">${cats.map(c => `<button class="fchip ${c === ui.cat ? 'on' : ''}" data-cat="${esc(c)}">${esc(c)}<span class="n">${c === 'הכל' ? gear.length : gear.filter(g => g.cat === c).length}</span></button>`).join('')}</div>
-    ${groups.map(([c, items]) => `<section class="list"><h4>${esc(c)}${items[0].mode === 'one' ? ' · אחד לכולם' : ' · כל משפחה'}</h4>${items.map(g => gearRow(g, mh)).join('')}</section>`).join('') || `<div class="list"><div class="empty">אין פריטים. לחצו על + כדי להוסיף</div></div>`}
+    <div class="filters">${cats.map(c => `<button class="fchip ${c === ui.cat ? 'on' : ''}" data-cat="${esc(c)}" style="--cc:${c === 'הכל' ? '#0b1f3a' : catColor(c)}">${c === 'הכל' ? '' : catIcon(c) + ' '}${esc(c)}<span class="n">${c === 'הכל' ? gear.length : gear.filter(g => g.cat === c).length}</span></button>`).join('')}</div>
+    ${groups.map(([c, items]) => `<section class="list cat" style="--cc:${catColor(c)}"><h4>${catIcon(c)} ${esc(c)}<span>${items[0].mode === 'one' ? 'אחד לכולם' : 'כל משפחה'}</span></h4>${items.map(g => gearRow(g, mh)).join('')}</section>`).join('') || `<div class="list"><div class="empty">אין פריטים. לחצו על + כדי להוסיף</div></div>`}
   </main><button class="fab" data-act="addGear" aria-label="הוספה">+</button>`;
 }
 function gearRow(g, mh) {
