@@ -802,8 +802,7 @@ function loadRate() {
 function money(n, cur) { return CUR[cur] + Math.round(n).toLocaleString('he-IL'); }
 function expView() {
   loadRate();
-  if (!ui.expHH) ui.expHH = myHH() || HH[0].id;
-  const h = hhById(ui.expHH);
+  const h = hhById(myHH());
   const xs = all('exp').filter(x => x.hh === h.id).sort((a, b) => (b.date || '').localeCompare(a.date || '') || b.ts - a.ts);
   const sum = cur => xs.filter(x => x.cur === cur).reduce((a, x) => a + (+x.amount || 0), 0);
   const eur = sum('EUR'), ils = sum('ILS');
@@ -811,9 +810,8 @@ function expView() {
   const byCat = EXP_CATS.map(([c, i, col]) => { const v = xs.filter(x => x.cat === c).reduce((a, x) => a + (+x.amount || 0) * (x.cur === 'EUR' ? (eurIls || 4) : 1), 0); return { c, i, col, v }; }).filter(x => x.v > 0).sort((a, b) => b.v - a.v);
   const maxCat = byCat.length ? byCat[0].v : 1;
   const days = [...new Set(xs.map(x => x.date || ''))];
-  return hero('הוצאות 💶', 'כל משפחה רושמת את ההוצאות שלה') + `
+  return hero('הוצאות 💶', '🔒 רק ' + esc(h.name) + ' רואים את המסך הזה') + `
   <main class="wrap pull">
-    <div class="filters">${HH.map(x => `<button class="fchip ${x.id === h.id ? 'on' : ''}" data-exphh="${x.id}" style="--cc:${x.color}">${esc(x.name)}</button>`).join('')}</div>
     <section class="card exp-tot" style="--cc:${h.color}">
       <div class="muted small" style="font-weight:700">סך הכל ל${esc(h.name)}</div>
       <div class="exp-big">${totalIls != null ? '₪' + Math.round(totalIls).toLocaleString('he-IL') : money(ils, 'ILS')}</div>
@@ -830,7 +828,8 @@ function expRow(x) {
   return `<div class="row"><span class="av" style="background:${col}">${i}</span><div class="main"><div class="t">${esc(x.text || c)}</div><div class="sub"><span>${esc(c)}</span>${p ? `<span>· ${esc(p.name)} שילם/ה</span>` : ''}</div></div><b style="white-space:nowrap">${money(+x.amount || 0, x.cur)}</b><button class="more" data-act="editExp" data-id="${x.id}" aria-label="עריכה">⋯</button></div>`;
 }
 function expSheet(id) {
-  const x = id ? get(id) : { amount: '', cur: 'EUR', cat: 'אוכל ומסעדות', text: '', by: me, hh: ui.expHH || myHH(), date: todayStr() };
+  const x = id ? get(id) : { amount: '', cur: 'EUR', cat: 'אוכל ומסעדות', text: '', by: me, hh: myHH(), date: todayStr() };
+  if (x.hh !== myHH()) return;
   const fam = hhById(x.hh);
   sheet(`<h2>${id ? 'עריכת הוצאה' : 'הוצאה חדשה'}</h2>
     <div class="muted small" style="margin:-8px 0 12px;font-weight:700;color:${fam.color}">${esc(fam.name)}</div>
@@ -1021,7 +1020,6 @@ function bind() {
     A[a] && A[a]();
   });
   document.querySelectorAll('[data-cat]').forEach(b => b.onclick = () => { ui.cat = b.dataset.cat; render(); });
-  document.querySelectorAll('[data-exphh]').forEach(b => b.onclick = () => { ui.expHH = b.dataset.exphh; render(); });
   document.querySelectorAll('[data-chk]').forEach(b => b.onclick = () => {
     const g = { id: b.dataset.chk }; const hh = b.dataset.hh; const cid = chkId(g, hh); const cur = get(cid);
     put(cid, { t: 'chk', v: !(cur && cur.v), by: me });
