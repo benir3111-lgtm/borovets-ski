@@ -215,9 +215,9 @@ nav.tabs button.on{color:var(--accent)}
 const TRIP = { out: '2027-01-17', back: '2027-01-21', lat: 42.266, lon: 23.606 };
 const HH = [
   { id: 'h1', name: 'אסתי ובנצי', color: '#7a5af8', people: ['אסתי', 'בנצי'] },
-  { id: 'h2', name: 'בית שרית', color: '#2f7bff', people: ['שרית', 'טליה', 'נועה', 'הלל', 'חננאל'] },
+  { id: 'h2', name: 'שרית והילדים', color: '#2f7bff', people: ['שרית', 'טליה', 'נועה', 'הלל', 'חננאל'] },
   { id: 'h3', name: 'בני ודסי', color: '#ff5a1f', people: ['בני', 'דסי'] },
-  { id: 'h4', name: 'בית הלל', color: '#12b76a', people: ['הלל', 'אוריאל', 'יאיר'] }
+  { id: 'h4', name: 'הלל והילדים', color: '#12b76a', people: ['הלל', 'אוריאל', 'יאיר'] }
 ];
 const PEOPLE = [];
 HH.forEach(h => h.people.forEach((n, i) => PEOPLE.push({ id: h.id + 'p' + i, name: n, hh: h.id, color: h.color })));
@@ -469,7 +469,7 @@ function gearRow(g, mh) {
   }
   const on = isChecked(g, mh);
   return `<div class="row ${on ? 'done' : ''}"><button class="chk ${on ? 'on' : ''}" data-chk="${g.id}" data-hh="${mh}" aria-label="סימון"></button>
-    <div class="main"><div class="t">${esc(g.text)}</div><div class="sub"><span class="dots">${HH.map(h => `<span class="dot ${isChecked(g, h.id) ? 'on' : ''}" style="${isChecked(g, h.id) ? 'background:' + h.color : ''}" title="${esc(h.name)}">${esc(initials(h.name.replace('בית ', '')))}</span>`).join('')}</span></div></div>
+    <div class="main"><div class="t">${esc(g.text)}</div><div class="sub"><span class="dots">${HH.map(h => `<span class="dot ${isChecked(g, h.id) ? 'on' : ''}" style="${isChecked(g, h.id) ? 'background:' + h.color : ''}" title="${esc(h.name)}">${esc(initials(h.name))}</span>`).join('')}</span></div></div>
     <button class="more" data-act="editGear" data-id="${g.id}" aria-label="עריכה">⋯</button></div>`;
 }
 function gearSheet(id) {
