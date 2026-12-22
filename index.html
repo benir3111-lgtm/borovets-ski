@@ -70,7 +70,7 @@ h1,h2,h3{margin:0;line-height:1.15}
 .flight .det{font-size:12px;opacity:.9;margin-top:4px;min-height:16px}
 
 .people{display:flex;flex-direction:column;gap:10px}
-.hh{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.hh{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
 .hh b{font-size:14px;min-width:92px}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
 .pchip{display:inline-flex;align-items:center;gap:6px;background:var(--ice);border-radius:99px;padding:4px 10px 4px 4px;font-size:14px;font-weight:500}
@@ -215,9 +215,9 @@ nav.tabs button.on{color:var(--accent)}
 const TRIP = { out: '2027-01-17', back: '2027-01-21', lat: 42.266, lon: 23.606 };
 const HH = [
   { id: 'h1', name: 'אסתי ובנצי', color: '#7a5af8', people: ['אסתי', 'בנצי'] },
-  { id: 'h2', name: 'שרית והילדים', color: '#2f7bff', people: ['שרית', 'טליה', 'נועה', 'הלל', 'חננאל'] },
+  { id: 'h2', name: 'שרית והילדים', title: 'ילדים', color: '#2f7bff', people: ['שרית', 'טליה', 'נועה', 'הלל', 'חננאל'] },
   { id: 'h3', name: 'בני ודסי', color: '#ff5a1f', people: ['בני', 'דסי'] },
-  { id: 'h4', name: 'הלל והילדים', color: '#12b76a', people: ['הלל', 'אוריאל', 'יאיר'] }
+  { id: 'h4', name: 'הלל והילדים', title: 'ילדים', color: '#12b76a', people: ['הלל', 'אוריאל', 'יאיר'] }
 ];
 const PEOPLE = [];
 HH.forEach(h => h.people.forEach((n, i) => PEOPLE.push({ id: h.id + 'p' + i, name: n, hh: h.id, color: h.color })));
@@ -441,7 +441,7 @@ function homeView() {
     <section class="card"><div class="weather" id="weather"><span class="muted">טוען תחזית…</span></div></section>
 
     <div class="sec-title"><h2>מי נוסע</h2></div>
-    <section class="card people">${HH.map(h => `<div class="hh"><b style="color:${h.color}">${esc(h.name)}</b><div class="chips">${PEOPLE.filter(p => p.hh === h.id).map(p => `<span class="pchip">${avatar(p)}${esc(p.name)}</span>`).join('')}</div></div>`).join('')}</section>
+    <section class="card people">${HH.map(h => `<div class="hh"><b style="color:${h.color}">${esc(h.title || h.name)}</b><div class="chips">${PEOPLE.filter(p => p.hh === h.id).map(p => `<span class="pchip">${avatar(p)}${esc(p.name)}</span>`).join('')}</div></div>`).join('')}</section>
   </main>`;
 }
 
@@ -699,13 +699,13 @@ function noKeyView() {
   return hero('סקי ב<span>בורוביץ</span> ⛷️', '') + `<main class="wrap pull"><section class="card"><h2>צריך את הקישור של המשפחה</h2><p class="muted">כדי לראות את האפליקציה, פתחו אותה מהקישור ששלחו לכם בוואטסאפ.</p></section></main>`;
 }
 function pickView() {
-  return hero('ברוכים הבאים! ⛷️', 'מי אתה? בוחרים פעם אחת') + `<main class="wrap pull"><div class="pick">${HH.map(h => `<div class="hh"><b style="color:${h.color}">${esc(h.name)}</b><div class="chips">${PEOPLE.filter(p => p.hh === h.id).map(p => `<button class="pchip" data-me="${p.id}">${avatar(p)}${esc(p.name)}</button>`).join('')}</div></div>`).join('')}</div></main>`;
+  return hero('ברוכים הבאים! ⛷️', 'מי אתה? בוחרים פעם אחת') + `<main class="wrap pull"><div class="pick">${HH.map(h => `<div class="hh"><b style="color:${h.color}">${esc(h.title || h.name)}</b><div class="chips">${PEOPLE.filter(p => p.hh === h.id).map(p => `<button class="pchip" data-me="${p.id}">${avatar(p)}${esc(p.name)}</button>`).join('')}</div></div>`).join('')}</div></main>`;
 }
 function bindPick() { document.querySelectorAll('[data-me]').forEach(b => b.onclick = () => { me = b.dataset.me; localStorage.setItem(LS.me, me); render(); }); }
 
 function whoSheet() {
   sheet(`<h2>הגדרות</h2>
-    <div class="field"><label>אני</label><select id="w_me">${HH.map(h => `<optgroup label="${esc(h.name)}">${PEOPLE.filter(p => p.hh === h.id).map(p => `<option value="${p.id}" ${p.id === me ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</optgroup>`).join('')}</select></div>
+    <div class="field"><label>אני</label><select id="w_me">${HH.map(h => `<optgroup label="${esc(h.title || h.name)}">${PEOPLE.filter(p => p.hh === h.id).map(p => `<option value="${p.id}" ${p.id === me ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</optgroup>`).join('')}</select></div>
     <button class="btn wa block" data-x="share" style="margin-bottom:10px">לשלוח את האפליקציה למשפחה</button>
     <p class="muted small">איך מוסיפים למסך הבית: באייפון – כפתור השיתוף ואז "הוסף למסך הבית". באנדרואיד – שלוש הנקודות ואז "הוספה למסך הבית".</p>
     <div class="acts"><button class="btn" data-x="save">שמירה</button></div>`, (s) => {
