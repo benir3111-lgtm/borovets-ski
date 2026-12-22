@@ -949,7 +949,7 @@ function qSheet(qid) {
 }
 
 /* ---------- הוצאות: כל משפחה בנפרד ---------- */
-const EXP_CATS = [['טיסות', '✈️', '#2f7bff'], ['לינה', '🏨', '#8b5cf6'], ['סקי־פס', '🎫', '#0ea5a4'], ['השכרת ציוד', '🎿', '#0b1f3a'], ['שיעורי סקי', '👨‍🏫', '#12b76a'], ['אוכל ומסעדות', '🍽️', '#ff5a1f'], ['הסעות', '🚐', '#eab308'], ['אטרקציות', '🎢', '#e5484d'], ['קניות', '🛍️', '#db2777'], ['אחר', '📦', '#64748b']];
+const EXP_CATS = [['טיסות', '✈️', '#2f7bff'], ['לינה', '🏨', '#8b5cf6'], ['סקי־פס', '🎫', '#0ea5a4'], ['השכרת ציוד', '🎿', '#0b1f3a'], ['שיעורי סקי', '👨‍🏫', '#12b76a'], ['אוכל ומסעדות', '🍽️', '#ff5a1f'], ['השכרת רכב', '🚗', '#0891b2'], ['הסעות', '🚐', '#eab308'], ['אטרקציות', '🎢', '#e5484d'], ['קניות', '🛍️', '#db2777'], ['אחר', '📦', '#64748b']];
 const expCat = c => EXP_CATS.find(x => x[0] === c) || EXP_CATS[EXP_CATS.length - 1];
 const CUR = { EUR: '€', ILS: '₪' };
 let eurIls = null;
@@ -1015,7 +1015,7 @@ function parseReceipt(text) {
   else if (dm) { const d = +dm[1], mo = +dm[2], y = dm[3].length === 2 ? 2000 + +dm[3] : +dm[3]; if (d >= 1 && d <= 31 && mo >= 1 && mo <= 12 && y >= 2025 && y <= 2030) date = `${y}-${String(mo).padStart(2, '0')}-${String(d).padStart(2, '0')}`; }
   const SKIP = /(фискален|бон|касов|еик|ддс|ддс|булстат|receipt|invoice|tax|vat|קבלה|חשבונית|מע["״]?מ|ע\.?מ|тел|tel|www|http|адрес|ул\.)/i;
   const merchant = lines.slice(0, 6).find(l => { const letters = (l.match(/[A-Za-zА-Яа-яЁё\u0590-\u05FF]/g) || []).length; return letters >= 3 && letters / l.length > 0.55 && l.length <= 40 && !SKIP.test(l); }) || '';
-  const CATS = [[/(ресторант|механа|кафе|бар\b|пица|pizza|restaurant|cafe|coffee|bistro|grill|food|מסעדה|קפה)/i, 'אוכל ומסעדות'], [/(лифт|гондол|lift|ski ?pass|skipass|карта за)/i, 'סקי־פס'], [/(наем|rent|rental|ски|ski|snowboard|сноуборд|оборудване)/i, 'השכרת ציוד'], [/(училище|school|урок|lesson|instructor|инструктор)/i, 'שיעורי סקי'], [/(такси|taxi|transfer|трансфер|bus|автобус)/i, 'הסעות'], [/(хотел|hotel|apartment|апартамент|resort)/i, 'לינה'], [/(супермаркет|магазин|market|billa|lidl|kaufland|фантастико|shop|store)/i, 'קניות']];
+  const CATS = [[/(ресторант|механа|кафе|бар\b|пица|pizza|restaurant|cafe|coffee|bistro|grill|food|מסעדה|קפה)/i, 'אוכל ומסעדות'], [/(rent ?a ?car|car rental|коли под наем|кола под наем|автомобил|hertz|avis|sixt|europcar|budget|השכרת רכב)/i, 'השכרת רכב'], [/(лифт|гондол|lift|ski ?pass|skipass|карта за)/i, 'סקי־פס'], [/(наем|rent|rental|ски|ski|snowboard|сноуборд|оборудване)/i, 'השכרת ציוד'], [/(училище|school|урок|lesson|instructor|инструктор)/i, 'שיעורי סקי'], [/(такси|taxi|transfer|трансфер|bus|автобус)/i, 'הסעות'], [/(хотел|hotel|apartment|апартамент|resort)/i, 'לינה'], [/(супермаркет|магазин|market|billa|lidl|kaufland|фантастико|shop|store)/i, 'קניות']];
   const c = CATS.find(([re]) => re.test(text)); 
   return { amount, cur, date, merchant: merchant.slice(0, 40), cat: c ? c[1] : null, bgn };
 }
