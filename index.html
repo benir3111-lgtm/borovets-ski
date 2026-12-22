@@ -175,6 +175,9 @@ nav.tabs button.on{color:var(--accent)}
 .rec p{margin:4px 0 6px;color:var(--muted);font-size:14px;line-height:1.45}
 .prices{width:100%;border-collapse:collapse;margin-bottom:6px}.prices th,.prices td{padding:9px 6px;text-align:right;border-bottom:1px solid var(--ice);font-size:14px}
 .prices th{color:var(--muted);font-size:12px}.prices td:not(:first-child){font-weight:800;color:var(--navy)}
+.cbtns{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.cbtns a{display:inline-flex;align-items:center;gap:4px;padding:7px 11px;border-radius:99px;background:var(--ice);color:var(--navy);font-size:13px;font-weight:700}
+.cbtns a:active{background:var(--line)}
 .srcs{font-size:13px;line-height:1.9}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .stat{background:var(--ice);border-radius:16px;padding:12px;text-align:center}
@@ -785,7 +788,10 @@ function shareSummary() {
 /* ---------- המלצות (נבדק ברשת ב-22.12.2026) ---------- */
 function recsHtml() {
   const L = (u, t) => `<a class="link" target="_blank" rel="noopener" href="${u}">${t}</a>`;
-  const place = (name, star, where, why, link) => `<div class="rec"><div class="rec-h"><b>${name}</b>${star ? `<span class="pill">⭐ ${star}</span>` : ''}</div><div class="rec-w">📍 ${where}</div><p>${why}</p>${link || ''}</div>`;
+  const MAP = q => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q);
+  const btns = o => `<div class="cbtns">${o.map ? `<a target="_blank" rel="noopener" href="${MAP(o.map)}">🗺️ מפה</a>` : ''}${o.tel ? `<a href="tel:${o.tel}">📞 ${o.telTxt || 'להתקשר'}</a>` : ''}${o.wa ? `<a target="_blank" rel="noopener" href="https://wa.me/${o.wa}">💬 וואטסאפ</a>` : ''}${o.site ? `<a target="_blank" rel="noopener" href="${o.site}">🌐 ${o.siteTxt || 'אתר'}</a>` : ''}${o.mail ? `<a href="mailto:${o.mail}">✉️ מייל</a>` : ''}</div>`;
+  const place = (name, star, where, why, o) => `<div class="rec"><div class="rec-h"><b>${name}</b>${star ? `<span class="pill">⭐ ${star}</span>` : ''}</div><div class="rec-w">📍 ${where}</div><p>${why}</p>${btns(o || {})}</div>`;
+  const tip = (i, b, p, o) => `<div class="tip"><span class="i">${i}</span><div><b>${b}</b><p>${p}</p>${o ? btns(o) : ''}</div></div>`;
   return `
   <div class="sec-title"><h2>🎫 מחירי סקי־פס</h2></div>
   <section class="card">
@@ -802,32 +808,33 @@ function recsHtml() {
 
   <div class="sec-title"><h2>🎿 השכרת ציוד ליד הגונדולה</h2></div>
   <section class="card">
-    ${place('Borosport', '4.7 (95 ביקורות)', 'צמוד לתחנת הגונדולה', 'ההמלצה שלנו: הכי קרוב, עם ביקורות טובות על השירות ועל הצוות. יש גם בית ספר לסקי. מחירון מוקדם: סקי + מקלות + מגפיים €20 ליום למבוגר, €15 לילד. 6 ימים €97 למבוגר, €66 לילד. קסדה €5 ליום. בעומס יכול להיות צפוף.', L('https://www.tripadvisor.com/Attraction_Review-g303647-d19813371-Reviews-Borosport_Ski_Rentals-Borovets_Sofia_Region.html', 'ביקורות ב-Tripadvisor'))}
-    ${place('Ski Depot Mountain', '', 'כמה מטרים מהגונדולה', 'מטיילים כותבים שהצוות עוזר ושהמחיר זול.', L('https://www.tripadvisor.com/Attraction_Review-g303647-d25295308-Reviews-Ski_Depot_Mountain_Borovets-Borovets_Sofia_Region.html', 'ביקורות ב-Tripadvisor'))}
-    ${place('Ski & Board Traventuria', '', 'כ-5 דקות הליכה מהגונדולה', 'מתאימים היטב את הציוד, והציוד חדש. ציוד ברמה גבוהה עולה תוספת.', L('https://www.tripadvisor.com/Attraction_Review-g303647-d7361895-Reviews-Ski_Board_Traventuria_Borovets-Borovets_Sofia_Region.html', 'ביקורות ב-Tripadvisor'))}
-    ${place('Alpin Rent', '4.9 (297 ביקורות)', 'בין שתי המעליות, לא ממש ליד הגונדולה', 'הדירוג הכי גבוה באזור.', '')}
+    ${place('Borosport', '4.7 (95 ביקורות)', 'צמוד לתחנת הגונדולה', 'ההמלצה שלנו: הכי קרוב, עם ביקורות טובות על השירות ועל הצוות. יש גם בית ספר לסקי. מחירון מוקדם: סקי + מקלות + מגפיים €20 ליום למבוגר, €15 לילד. 6 ימים €97 למבוגר, €66 לילד. קסדה €5 ליום. בעומס יכול להיות צפוף.', { map: 'Borosport Borovets', tel: '+359889607000', telTxt: 'השכרה', site: 'https://www.tripadvisor.com/Attraction_Review-g303647-d19813371-Reviews-Borosport_Ski_Rentals-Borovets_Sofia_Region.html', siteTxt: 'ביקורות' })}
+    ${place('Ski Depot Mountain', '', 'כמה מטרים מהגונדולה', 'מטיילים כותבים שהצוות עוזר ושהמחיר זול.', { map: 'Ski Depot Mountain Borovets', site: 'https://www.tripadvisor.com/Attraction_Review-g303647-d25295308-Reviews-Ski_Depot_Mountain_Borovets-Borovets_Sofia_Region.html', siteTxt: 'ביקורות' })}
+    ${place('Ski & Board Traventuria', '', 'כ-5 דקות הליכה מהגונדולה', 'מתאימים היטב את הציוד, והציוד חדש. ציוד ברמה גבוהה עולה תוספת.', { map: 'Ski & Board Traventuria Borovets', tel: '+35924930191', telTxt: 'משרד', wa: '13462202110', site: 'https://www.traventuria.com' })}
+    ${place('Alpin Rent', '4.9 (297 ביקורות)', 'בין שתי המעליות, לא ממש ליד הגונדולה', 'הדירוג הכי גבוה באזור.', { map: 'Alpin Rent Ski School Borovets' })}
     <p class="muted small" style="margin:8px 0 0">טיפ: להזמין מראש לכל 12 הנוסעים יחד ולבקש הנחת קבוצה.</p>
   </section>
 
   <div class="sec-title"><h2>👨‍🏫 מדריכים בעברית</h2></div>
   <section class="card">
-    ${place('Ollie Moly (אולי מולי)', '', 'שני סניפים ליד המעליות ואזור המתחילים', 'בית ספר לסקי וסנובורד עם מדריכים שמדברים עברית, אנגלית, רוסית ובולגרית. לילדים מגיל 3 ולמבוגרים, ממתחילים עד מתקדמים. יש גם השכרת ציוד. המחירים לא מופיעים באתר, צריך לשאול.', L('https://olliemoly.com/ski-snowboard-school', 'לאתר ולהרשמה'))}
-    <div class="tip"><span class="i">💶</span><div><b>כמה עולה שיעור (לפי בית הספר של Borosport)</b><p>קבוצה, 4 שעות ביום: מבוגר €54 ליום, €110 ל-3 ימים. ילד עד 13: €45 ליום, €96 ל-3 ימים. שיעור פרטי לשעה: אדם אחד €48, שניים €80. שעתיים: €86 לאחד, €129 לשניים.</p></div></div>
+    ${place('Ollie Moly (אולי מולי)', '', 'שני סניפים ליד המעליות ואזור המתחילים', 'בית ספר לסקי וסנובורד עם מדריכים שמדברים עברית, אנגלית, רוסית ובולגרית. לילדים מגיל 3 ולמבוגרים, ממתחילים עד מתקדמים. יש גם השכרת ציוד. המחירים לא מופיעים באתר, צריך לשאול.', { map: 'Ollie Moly Borovets', site: 'https://olliemoly.com/ski-snowboard-school', siteTxt: 'אתר והרשמה' })}
+    ${tip('💶', 'בית הספר לסקי של האתר (Borosport)', 'מול מלון רילה, בתחתית המסלולים. קבוצה, 4 שעות ביום: מבוגר €54 ליום, €110 ל-3 ימים. ילד עד 13: €45 ליום, €96 ל-3 ימים. שיעור פרטי לשעה: אדם אחד €48, שניים €80. שעתיים: €86 לאחד, €129 לשניים. אפשר לשאול על מדריך שמדבר עברית.', { map: 'Hotel Rila Borovets', tel: '+359882196848', telTxt: 'בית הספר', mail: 'ski_school@borovets-bg.com' })}
     <div class="tip"><span class="i">📌</span><div><b>חשוב</b><p>מדריך בעברית צריך להזמין מראש, אין הבטחה שיהיה פנוי במקום. קבוצות מתחילים פותחות בדרך כלל ביום ראשון או שני.</p></div></div>
   </section>
 
   <div class="sec-title"><h2>🏰 מה עוד עושים באזור</h2></div>
   <section class="card">
-    <div class="tip"><span class="i">👑</span><div><b>ארמון צארסקה ביסטריצה</b><p>ארמון הציד של מלכי בולגריה, בערך קילומטר וחצי מהכפר. אפשר ללכת ברגל. לבדוק שעות פתיחה בחורף.</p></div></div>
-    <div class="tip"><span class="i">🚡</span><div><b>גונדולה לנוף</b><p>גם מי שלא גולש יכול לעלות בגונדולה לייסטרבץ ולראות את הרי הרילה ואת מוסאלה, ההר הגבוה בבלקן.</p></div></div>
-    <div class="tip"><span class="i">🛷</span><div><b>אופנועי שלג</b><p>סיורים מודרכים באופנועי שלג ביער. אחת הפעילויות הפופולריות באתר.</p></div></div>
-    <div class="tip"><span class="i">⛪</span><div><b>מנזר רילה</b><p>המנזר המפורסם של בולגריה. טיול יום, נסיעה ארוכה בכביש הררי, אז כדאי לצאת מוקדם ועם נהג.</p></div></div>
-    <div class="tip"><span class="i">🏘️</span><div><b>סמוקוב</b><p>עיירה היסטורית ליד בורוביץ, עם כנסיות יפות ובעלי מלאכה. מתאים לחצי יום בלי סקי.</p></div></div>
-    <div class="tip"><span class="i">♨️</span><div><b>ספא ובריכה</b><p>ברוב המלונות הגדולים יש ספא ובריכה מחוממת. מצוין אחרי יום על המסלולים.</p></div></div>
+    ${tip('👑', 'ארמון צארסקה ביסטריצה', 'ארמון הציד של מלכי בולגריה, בערך קילומטר וחצי מהכפר. אפשר ללכת ברגל. שעות הפתיחה בחורף מופיעות במפה.', { map: 'Tsarska Bistritsa Borovets' })}
+    ${tip('🚡', 'גונדולה לנוף', 'גם מי שלא גולש יכול לעלות בגונדולה לייסטרבץ ולראות את הרי הרילה ואת מוסאלה, ההר הגבוה בבלקן.', { map: 'Borovets Gondola', site: 'https://www.borovets-bg.com', siteTxt: 'האתר של בורוביץ' })}
+    ${tip('🛷', 'אופנועי שלג', 'סיורים מודרכים ביער, דרך מרכז ההרפתקאות Borosport. לפי האתר של בורוביץ: אופנוע ליחיד €110, לזוג €132.', { map: 'Borosport Borovets', tel: '+359889607000', telTxt: 'הזמנה', site: 'https://www.borovets-bg.com/bg/aktivnosti-zima/motorni-shejni', siteTxt: 'פרטים' })}
+    ${tip('⛪', 'מנזר רילה', 'המנזר המפורסם של בולגריה. טיול יום, נסיעה ארוכה בכביש הררי, אז כדאי לצאת מוקדם ועם נהג.', { map: 'Rila Monastery' })}
+    ${tip('🏘️', 'סמוקוב', 'עיירה היסטורית ליד בורוביץ, עם כנסיות יפות ובעלי מלאכה. מתאים לחצי יום בלי סקי.', { map: 'Samokov Bulgaria' })}
+    ${tip('♨️', 'ספא ובריכה', 'ברוב המלונות הגדולים יש ספא ובריכה מחוממת. מצוין אחרי יום על המסלולים.', { map: 'spa Borovets' })}
+    ${tip('🆘', 'חילוץ בהר', 'שירות ההצלה בהרים של בורוביץ. לשמור בטלפון לפני שעולים.', { tel: '+359887100243', telTxt: 'חילוץ' })}
   </section>
 
   <section class="card"><h3 style="margin-bottom:6px">מאיפה המידע</h3><p class="muted small" style="margin:0 0 8px">נבדק ב-22.12.2026. מחירים משתנים, לוודא לפני תשלום.</p>
-    <div class="srcs">${L('https://www.makeyourtravell.com/en/info/borovets-ski-prices', 'מחירי סקי־פס והשכרה')} · ${L('https://www.makeyourtravell.com/en/info/ski-lessons-borovets', 'מחירי שיעורים')} · ${L('https://insidebulgaria.com/en/lift-pass-prices-in-bansko-pamporovo-and-borovets-for-the-2026-2027-season/', 'InsideBulgaria')} · ${L('https://www.tripadvisor.com/Attractions-g303647-Activities-c61-t186-Borovets_Sofia_Region.html', 'השכרות ב-Tripadvisor')} · ${L('https://olliemoly.com', 'Ollie Moly')}</div>
+    <div class="srcs">${L('https://www.makeyourtravell.com/en/info/borovets-ski-prices', 'מחירי סקי־פס והשכרה')} · ${L('https://www.makeyourtravell.com/en/info/ski-lessons-borovets', 'מחירי שיעורים')} · ${L('https://insidebulgaria.com/en/lift-pass-prices-in-bansko-pamporovo-and-borovets-for-the-2026-2027-season/', 'InsideBulgaria')} · ${L('https://www.tripadvisor.com/Attractions-g303647-Activities-c61-t186-Borovets_Sofia_Region.html', 'השכרות ב-Tripadvisor')} · ${L('https://olliemoly.com', 'Ollie Moly')} · ${L('https://www.borovets-bg.com/bg/kontakti', 'אנשי קשר באתר של בורוביץ')} · ${L('https://www.traventuria.com', 'Traventuria')}</div>
   </section>`;
 }
 
