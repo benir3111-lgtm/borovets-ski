@@ -124,8 +124,8 @@ h1,h2,h3{margin:0;line-height:1.15}
 
 /* Nav */
 nav.tabs{position:fixed;bottom:0;left:0;right:0;background:rgba(255,255,255,.96);backdrop-filter:blur(10px);border-top:1px solid var(--line);z-index:30;padding-bottom:env(safe-area-inset-bottom)}
-nav.tabs .in{max-width:640px;margin:0 auto;display:grid;grid-template-columns:repeat(6,1fr)}
-nav.tabs button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 0 9px;font-size:11px;white-space:nowrap;font-weight:700;color:var(--muted)}
+nav.tabs .in{max-width:640px;margin:0 auto;display:grid;grid-template-columns:repeat(7,1fr)}
+nav.tabs button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 0 9px;font-size:10.5px;line-height:1.15;text-align:center;padding-left:1px;padding-right:1px;font-weight:700;color:var(--muted)}
 nav.tabs button svg{width:25px;height:25px}
 nav.tabs button.on{color:var(--accent)}
 
@@ -184,6 +184,16 @@ nav.tabs button.on{color:var(--accent)}
 .exp-sub{display:flex;gap:14px;font-weight:700;margin-bottom:6px}
 .catbar{margin-bottom:12px}.catbar:last-child{margin-bottom:0}.catbar-h{display:flex;justify-content:space-between;font-size:14px;font-weight:500}
 .catbar .bar{margin-top:5px;height:8px}
+.teams{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px}
+.team{text-align:center}.team-n{font-weight:800;color:var(--cc);font-size:17px}.team-s{font-size:52px;font-weight:900;color:var(--cc);line-height:1}
+.team .bar{height:8px;margin:6px 0 4px}
+.vs{font-weight:900;color:var(--muted);font-size:14px;background:var(--ice);border-radius:50%;width:40px;height:40px;display:grid;place-items:center}
+.qopts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.qopt{min-height:54px;border-radius:14px;border:2px solid var(--line);background:#fff;font-weight:700;padding:6px 8px}
+.qopt:active{background:var(--ice)}
+.chbtn{flex:none;padding:9px 12px;border-radius:12px;background:var(--accent);color:#fff;font-weight:800;font-size:13px}
+.chbtn.on{background:var(--ok)}
+.row.done-ch .t{color:var(--muted)}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .stat{background:var(--ice);border-radius:16px;padding:12px;text-align:center}
 .stat .v{font-size:28px;font-weight:900;color:var(--accent)}
@@ -248,6 +258,7 @@ html,body{overflow-x:hidden}
   <button data-v="gear"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="7" width="16" height="13" rx="3"/><path d="M9 7V5a3 3 0 016 0v2M9 13l2 2 4-4"/></svg>ציוד</button>
   <button data-v="rem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0112 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 004 0"/></svg>תזכורות</button>
   <button data-v="journal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 012-2h12v18H6a2 2 0 01-2-2z"/><path d="M8 7h6M8 11h6"/></svg>יומן ותיעוד</button>
+  <button data-v="game"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 01-10 0z"/><path d="M17 5h3v2a3 3 0 01-3 3M7 5H4v2a3 3 0 003 3"/></svg>משחק</button>
   <button data-v="exp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M7 15h3"/></svg>הוצאות</button>
   <button data-v="info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="10" r="3"/><path d="M12 21s-7-6-7-11a7 7 0 0114 0c0 5-7 11-7 11z"/></svg>האתר</button>
 </div></nav>
@@ -442,7 +453,7 @@ window.addEventListener('popstate', () => {
 });
 document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => go(b.dataset.v));
 /* הזזה באצבע בין המסכים. בעברית המסך הבא נמצא משמאל, אז מושכים ימינה כדי להתקדם */
-const TAB_ORDER = ['home', 'gear', 'rem', 'journal', 'exp', 'info'];
+const TAB_ORDER = ['home', 'gear', 'rem', 'journal', 'game', 'exp', 'info'];
 let swipeFrom = null, slideDir = 0;
 document.addEventListener('touchstart', e => {
   const t = e.touches[0];
@@ -473,7 +484,7 @@ function render() {
   tabs.hidden = false;
   const main = view.split('/')[0];
   tabs.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === (main === 'summary' ? 'journal' : main)));
-  const views = { home: homeView, gear: gearView, rem: remView, journal: journalView, info: infoView, summary: summaryView, exp: expView };
+  const views = { home: homeView, gear: gearView, rem: remView, journal: journalView, info: infoView, summary: summaryView, exp: expView, game: gameView };
   app.innerHTML = (views[main] || homeView)();
   if (slideDir) { app.classList.remove('slide-l', 'slide-r'); void app.offsetWidth; app.classList.add(slideDir > 0 ? 'slide-r' : 'slide-l'); slideDir = 0; }
   bind();
@@ -790,6 +801,82 @@ function shareSummary() {
   open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank');
 }
 
+/* ---------- משחק: אתגר המשפחות ---------- */
+const CHALLENGES = [
+  ['d01', '📸', 'כל המשפחה בתמונה אחת על השלג', 10], ['d02', '⛄', 'לבנות איש שלג', 15], ['d03', '🎿', 'ירידה ראשונה בלי ליפול', 10],
+  ['d04', '❄️', 'מלחמת כדורי שלג נגד המשפחה השנייה', 10], ['d05', '🚡', 'לעלות בגונדולה עד ייסטרבץ', 10], ['d06', '🗣️', 'ללמוד מילה בבולגרית ולהגיד אותה למוכר', 5],
+  ['d07', '🥗', 'לטעום סלט שופסקה', 5], ['d08', '👼', 'לעשות מלאך שלג', 5], ['d09', '🤳', 'סלפי מצחיק עם המדריך לסקי', 10],
+  ['d10', '🔵', 'מישהו מהמשפחה ירד במסלול כחול', 15], ['d11', '☕', 'שוקו חם על ההר', 5], ['d12', '🏁', 'ירידה שלמה בלי לעצור', 15],
+  ['d13', '🌅', 'לראות שקיעה מההר', 10], ['d14', '👑', 'לבקר בארמון צארסקה ביסטריצה', 10], ['d15', '📖', 'לכתוב ביומן ותיעוד בכל חמשת הימים', 20]
+];
+const QUIZ = [
+  ['מה ההר הגבוה ביותר בבלקן?', ['מוסאלה', 'החרמון', 'מון בלאן', 'ייסטרבץ'], 0],
+  ['באיזו שנה נוסד בורוביץ?', ['1950', '1896', '2001', '1920'], 1],
+  ['איזה מטבע משתמשים בבולגריה היום?', ['לב', 'דולר', 'יורו', 'שקל'], 2],
+  ['מה עיר הבירה של בולגריה?', ['פלובדיב', 'ורנה', 'בנסקו', 'סופיה'], 3],
+  ['באיזה רכס הרים נמצא בורוביץ?', ['האלפים', 'הרילה', 'הפירנאים', 'הכרמל'], 1],
+  ['כמה שעות הפרש בין ישראל לבולגריה בחורף?', ['אפס, אותה שעה', 'שעה', 'שעתיים', 'שלוש'], 0],
+  ['איך אומרים "תודה" בבולגרית?', ['גרציה', 'בלגודריה', 'דנקה', 'שוקראן'], 1],
+  ['בבולגריה, כשמניעים את הראש למעלה ולמטה, זה אומר...', ['כן', 'לא', 'אולי', 'שלום'], 1],
+  ['איזה סלט מפורסם מגיע מבולגריה?', ['סלט קיסר', 'טבולה', 'סלט שופסקה', 'סלט יווני'], 2],
+  ['מה מספר החירום באירופה?', ['100', '911', '101', '112'], 3]
+];
+function allChallenges() { return CHALLENGES.map(([id, i, t, p]) => ({ id, icon: i, text: t, pts: p })).concat(all('ch').map(c => ({ id: c.id, icon: c.icon || '⭐', text: c.text, pts: +c.pts || 10, custom: true })).sort((a, b) => 0)); }
+function chDone(chId, hh) { return get('cd_' + chId + '_' + hh); }
+function scores() {
+  const chs = allChallenges(); const out = {};
+  HH.forEach(h => {
+    const ch = chs.filter(c => chDone(c.id, h.id)).reduce((a, c) => a + c.pts, 0);
+    const qz = all('qa').filter(a => a.hh === h.id && a.ok).length * 5;
+    out[h.id] = { ch, qz, total: ch + qz };
+  });
+  return out;
+}
+function gameView() {
+  const sc = scores(); const mh = myHH(); const chs = allChallenges();
+  const [a, b] = HH; const lead = sc[a.id].total === sc[b.id].total ? null : (sc[a.id].total > sc[b.id].total ? a.id : b.id);
+  const max = Math.max(1, sc[a.id].total, sc[b.id].total);
+  const qi = QUIZ.findIndex((q, i) => !get('qa_' + i + '_' + me));
+  const answered = QUIZ.length - QUIZ.filter((q, i) => !get('qa_' + i + '_' + me)).length;
+  const team = h => `<div class="team" style="--cc:${h.color}"><div class="team-n">${lead === h.id ? '👑 ' : ''}${esc(h.short)}</div><div class="team-s">${sc[h.id].total}</div><div class="bar"><i style="width:${sc[h.id].total / max * 100}%;background:${h.color}"></i></div><div class="small muted">${sc[h.id].ch} מאתגרים · ${sc[h.id].qz} מהחידון</div></div>`;
+  let quiz;
+  if (qi < 0) quiz = `<div class="empty" style="padding:10px">ענית על כל ${QUIZ.length} השאלות! 🎉</div>`;
+  else { const [q, opts] = QUIZ[qi]; quiz = `<div class="muted small" style="font-weight:700">שאלה ${qi + 1} מתוך ${QUIZ.length} · תשובה נכונה = 5 נקודות למשפחה</div><h3 style="margin:8px 0 12px;font-size:19px">${esc(q)}</h3><div class="qopts">${opts.map((o, i) => `<button class="qopt" data-qa="${qi}" data-pick="${i}">${esc(o)}</button>`).join('')}</div>`; }
+  return hero('אתגר המשפחות 🏆', 'שוורץ נגד רוזנטל · אוספים נקודות כל הטיול') + `
+  <main class="wrap pull">
+    <section class="card"><div class="teams">${team(a)}<div class="vs">VS</div>${team(b)}</div>
+      <p class="muted small" style="margin:10px 0 0;text-align:center">${lead ? '👑 ' + esc(hhById(lead).name) + ' מובילים!' : 'תיקו! מי יוביל?'}</p></section>
+    <div class="sec-title"><h2>🧠 חידון בולגריה</h2><span class="muted small">${answered}/${QUIZ.length}</span></div>
+    <section class="card" id="quiz">${quiz}</section>
+    <div class="sec-title"><h2>🎯 אתגרים</h2><span class="muted small">לוחצים כשהמשפחה עשתה</span></div>
+    <section class="list">${chs.map(c => {
+      const mine = chDone(c.id, mh);
+      const others = HH.filter(h => h.id !== mh && chDone(c.id, h.id));
+      const who = mine ? personById(mine.by) : null;
+      return `<div class="row ${mine ? 'done-ch' : ''}"><span class="av" style="background:var(--ice);font-size:20px">${c.icon}</span><div class="main"><div class="t">${esc(c.text)}</div><div class="sub"><span class="pill" style="background:#fff1e6;color:var(--accent)">+${c.pts}</span>${who ? `<span>✓ ${esc(who.name)}</span>` : ''}${others.map(h => `<span class="pill" style="background:${h.color};color:#fff">${esc(h.short)} ✓</span>`).join('')}</div></div>
+        <button class="chbtn ${mine ? 'on' : ''}" data-ch="${c.id}">${mine ? '✓ עשינו' : 'עשינו!'}</button>${c.custom ? `<button class="more" data-act="editCh" data-id="${c.id}" aria-label="עריכה">⋯</button>` : ''}</div>`;
+    }).join('')}</section>
+    <button class="btn sec block" data-act="addCh" style="margin-bottom:20px">+ להוסיף אתגר משלכם</button>
+  </main>`;
+}
+function chSheet(id) {
+  const c = id ? get(id) : { text: '', pts: 10, icon: '⭐' };
+  sheet(`<h2>${id ? 'עריכת אתגר' : 'אתגר חדש'}</h2>
+    <div class="field"><label>מה האתגר?</label><input id="c_text" value="${esc(c.text)}" placeholder="למשל: לעשות רכבת על המזחלת"></div>
+    <div class="field"><label>כמה נקודות?</label><div class="seg" id="c_pts">${[5, 10, 15, 20].map(p => `<button type="button" class="${+c.pts === p ? 'on' : ''}" data-v="${p}">${p}</button>`).join('')}</div></div>
+    <div class="acts">${id ? `<button class="btn sec" data-x="del">מחיקה</button>` : ''}<button class="btn" data-x="save">שמירה</button></div>`, (s) => {
+    segBind(s, '#c_pts');
+    s.querySelector('[data-x="save"]').onclick = () => { const text = s.querySelector('#c_text').value.trim(); if (!text) { s.querySelector('#c_text').focus(); return; } closeSheet(); put(id || 'ch_' + rid(), { ...c, t: 'ch', text, pts: +segVal(s, '#c_pts') || 10, by: c.by || me }); };
+    const d = s.querySelector('[data-x="del"]'); if (d) d.onclick = () => { closeSheet(); del(id, 'האתגר נמחק'); };
+    if (!id) setTimeout(() => s.querySelector('#c_text').focus(), 250);
+  });
+}
+function answerQuiz(qi, pick) {
+  const [q, opts, right] = QUIZ[qi]; const ok = pick === right;
+  put('qa_' + qi + '_' + me, { t: 'qa', q: qi, who: me, hh: myHH(), pick, ok });
+  toast(ok ? '✓ נכון! +5 נקודות ל' + hhById(myHH()).name : '✗ לא נכון. התשובה: ' + opts[right]);
+}
+
 /* ---------- הוצאות: כל משפחה בנפרד ---------- */
 const EXP_CATS = [['טיסות', '✈️', '#2f7bff'], ['לינה', '🏨', '#8b5cf6'], ['סקי־פס', '🎫', '#0ea5a4'], ['השכרת ציוד', '🎿', '#0b1f3a'], ['שיעורי סקי', '👨‍🏫', '#12b76a'], ['אוכל ומסעדות', '🍽️', '#ff5a1f'], ['הסעות', '🚐', '#eab308'], ['אטרקציות', '🎢', '#e5484d'], ['קניות', '🛍️', '#db2777'], ['אחר', '📦', '#64748b']];
 const expCat = c => EXP_CATS.find(x => x[0] === c) || EXP_CATS[EXP_CATS.length - 1];
@@ -1006,7 +1093,7 @@ function toast(msg, undo) {
 
 function bind() {
   const A = {
-    who: whoSheet, flights: infoSheet, addGear: () => gearSheet(), addRem: () => remSheet(), addEntry: () => entrySheet(), addExp: () => expSheet(),
+    who: whoSheet, flights: infoSheet, addGear: () => gearSheet(), addRem: () => remSheet(), addEntry: () => entrySheet(), addExp: () => expSheet(), addCh: () => chSheet(),
     editSummary: summaryTextSheet, mySum: mySumSheet, shareSum: shareSummary,
     toggleDone: () => { ui.remShowDone = !ui.remShowDone; render(); }
   };
@@ -1016,10 +1103,13 @@ function bind() {
     if (a === 'editRem') return remSheet(id);
     if (a === 'editEntry') return entrySheet(id);
     if (a === 'editExp') return expSheet(id);
+    if (a === 'editCh') return chSheet(id);
     if (a === 'claim') return upd(id, { by: myHH() });
     A[a] && A[a]();
   });
   document.querySelectorAll('[data-cat]').forEach(b => b.onclick = () => { ui.cat = b.dataset.cat; render(); });
+  document.querySelectorAll('[data-ch]').forEach(b => b.onclick = () => { const id = 'cd_' + b.dataset.ch + '_' + myHH(); const cur = get(id); if (cur) del(id, 'הסימון בוטל'); else { put(id, { t: 'chdone', ch: b.dataset.ch, hh: myHH(), by: me, ts: Date.now() }); toast('🎉 כל הכבוד! נקודות ל' + hhById(myHH()).name); } });
+  document.querySelectorAll('[data-qa]').forEach(b => b.onclick = () => answerQuiz(+b.dataset.qa, +b.dataset.pick));
   document.querySelectorAll('[data-chk]').forEach(b => b.onclick = () => {
     const g = { id: b.dataset.chk }; const hh = b.dataset.hh; const cid = chkId(g, hh); const cur = get(cid);
     put(cid, { t: 'chk', v: !(cur && cur.v), by: me });
