@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>סקי בבורוביץ 2027</title>
+<meta name="theme-color" content="#0b1f3a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="בורוביץ">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#0b1f3a; --navy2:#13305a; --ice:#eef5ff; --snow:#ffffff; --line:#dbe6f5;
+  --ink:#0b1f3a; --muted:#5d6f8a; --accent:#ff5a1f; --accent2:#ffb400; --blue:#2f7bff; --ok:#12b76a; --late:#e5484d;
+  --r:20px; --sh:0 8px 24px rgba(11,31,58,.10);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--ice);color:var(--ink);font-family:Rubik,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;font-size:16px}
+body{padding-bottom:calc(86px + env(safe-area-inset-bottom))}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+a{color:inherit;text-decoration:none}
+.hero .tag{white-space:nowrap}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px}
+h1,h2,h3{margin:0;line-height:1.15}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+
+/* Header */
+.hero{position:relative;color:#fff;background:linear-gradient(160deg,#0b1f3a 0%,#13305a 55%,#2f7bff 130%);padding:calc(18px + env(safe-area-inset-top)) 0 64px;overflow:hidden}
+.hero svg.mtn{position:absolute;left:0;right:0;bottom:-2px;width:100%;height:90px}
+.hero .top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.hero .tag{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);padding:6px 12px;border-radius:99px;font-size:13px;font-weight:500}
+.hero h1{font-size:34px;font-weight:900;letter-spacing:-.5px;margin-top:14px}
+.hero h1 span{color:var(--accent2)}
+.hero p{margin:6px 0 0;opacity:.85}
+.me-btn{display:flex;align-items:center;gap:8px;background:#fff;color:var(--navy);border-radius:99px;padding:6px 12px 6px 6px;font-weight:700;font-size:14px}
+.av{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:13px;color:#fff;flex:none}
+.flake{position:absolute;color:#fff;opacity:.5;font-size:12px;animation:fall linear infinite}
+@keyframes fall{from{transform:translateY(-20px)}to{transform:translateY(260px)}}
+
+/* Cards */
+.pull{margin-top:-46px;position:relative;z-index:2}
+.card{background:var(--snow);border-radius:var(--r);box-shadow:var(--sh);padding:18px;margin-bottom:14px}
+.card h2{font-size:20px;font-weight:800}
+.card h3{font-size:16px;font-weight:700}
+.sec-title{display:flex;align-items:center;justify-content:space-between;margin:22px 2px 10px}
+.sec-title h2{font-size:22px;font-weight:900}
+.link{color:var(--blue);font-weight:700;font-size:14px}
+
+.count{display:flex;align-items:center;gap:16px}
+.count .big{font-size:58px;font-weight:900;line-height:1;color:var(--accent)}
+.count .lbl{font-weight:800;font-size:18px}
+.bar{height:10px;border-radius:99px;background:var(--ice);overflow:hidden;margin-top:10px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:99px;transition:width .4s}
+
+.flights{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.flight{border-radius:16px;padding:14px;color:#fff;position:relative;overflow:hidden}
+.flight.out{background:linear-gradient(135deg,#2f7bff,#13305a)}
+.flight.back{background:linear-gradient(135deg,#ff5a1f,#c2371a)}
+.flight .k{font-size:12px;opacity:.85;font-weight:500}
+.flight .v{font-size:20px;font-weight:900;margin-top:2px}
+.flight .air{font-size:14px;font-weight:700;margin-top:6px}
+.flight .det{font-size:12px;opacity:.9;margin-top:4px;min-height:16px}
+
+.people{display:flex;flex-direction:column;gap:10px}
+.hh{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.hh b{font-size:14px;min-width:92px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.pchip{display:inline-flex;align-items:center;gap:6px;background:var(--ice);border-radius:99px;padding:4px 10px 4px 4px;font-size:14px;font-weight:500}
+.pchip .av{width:24px;height:24px;font-size:11px}
+
+.weather{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.wday{flex:none;width:72px;text-align:center;background:var(--ice);border-radius:14px;padding:10px 4px}
+.wday .d{font-size:12px;color:var(--muted);font-weight:500}
+.wday .e{font-size:24px;margin:4px 0}
+.wday .t{font-size:13px;font-weight:700}
+.wday .s{font-size:11px;color:var(--blue);font-weight:700;min-height:14px}
+
+/* Lists */
+.filters{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;scrollbar-width:none}
+.fchip{flex:none;padding:8px 14px;border-radius:99px;background:#fff;border:1.5px solid var(--line);font-weight:700;font-size:14px;color:var(--navy)}
+.fchip.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.fchip .n{opacity:.6;font-weight:500;margin-right:4px}
+.list{background:#fff;border-radius:var(--r);box-shadow:var(--sh);overflow:hidden;margin-bottom:14px}
+.list h4{margin:0;padding:12px 16px 4px;font-size:13px;color:var(--muted);font-weight:700}
+.row{display:flex;align-items:center;gap:12px;padding:12px 16px;border-top:1px solid var(--ice);min-height:56px}
+.row:first-of-type{border-top:0}
+.row .main{flex:1;min-width:0}
+.row .t{font-weight:500;line-height:1.3}
+.row.done .t{text-decoration:line-through;color:var(--muted)}
+.row .sub{font-size:12px;color:var(--muted);margin-top:3px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.chk{width:30px;height:30px;border-radius:10px;border:2.5px solid var(--line);flex:none;display:grid;place-items:center;transition:.15s;background:#fff}
+.chk.on{background:var(--ok);border-color:var(--ok)}
+.chk.on::after{content:"";width:12px;height:7px;border:3px solid #fff;border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-2px)}
+.dots{display:flex;gap:3px}
+.dot{width:18px;height:18px;border-radius:50%;font-size:9px;font-weight:800;display:grid;place-items:center;background:var(--ice);color:var(--muted)}
+.dot.on{color:#fff}
+.more{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;color:var(--muted);font-size:20px;flex:none}
+.pill{display:inline-block;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:700;background:var(--ice);color:var(--navy)}
+.pill.late{background:#fde8e8;color:var(--late)}
+.pill.today{background:#fff1e6;color:var(--accent)}
+.pill.soon{background:#e8f0ff;color:var(--blue)}
+.empty{padding:26px 16px;text-align:center;color:var(--muted)}
+
+.fab{position:fixed;left:max(16px,calc(50% - 304px));bottom:calc(98px + env(safe-area-inset-bottom));width:60px;height:60px;border-radius:20px;background:var(--accent);color:#fff;font-size:32px;font-weight:500;box-shadow:0 10px 26px rgba(255,90,31,.45);display:grid;place-items:center;z-index:20}
+
+/* Nav */
+nav.tabs{position:fixed;bottom:0;left:0;right:0;background:rgba(255,255,255,.96);backdrop-filter:blur(10px);border-top:1px solid var(--line);z-index:30;padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs .in{max-width:640px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr)}
+nav.tabs button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 0 9px;font-size:12px;font-weight:700;color:var(--muted)}
+nav.tabs button svg{width:25px;height:25px}
+nav.tabs button.on{color:var(--accent)}
+
+/* Journal */
+.days{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 12px;scrollbar-width:none}
+.dchip{flex:none;width:76px;border-radius:16px;background:#fff;border:2px solid var(--line);padding:8px 4px;text-align:center}
+.dchip .n{font-size:22px;font-weight:900}
+.dchip .w{font-size:12px;color:var(--muted);font-weight:500}
+.dchip .c{font-size:11px;color:var(--blue);font-weight:700;min-height:14px}
+.dchip.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.dchip.on .w,.dchip.on .c{color:#cfe0ff}
+.entry{background:#fff;border-radius:var(--r);box-shadow:var(--sh);margin-bottom:14px;overflow:hidden}
+.entry .hd{display:flex;align-items:center;gap:10px;padding:14px 16px 8px}
+.entry .hd .who{font-weight:700}
+.entry .hd .tm{font-size:12px;color:var(--muted)}
+.entry .tx{padding:0 16px 14px;white-space:pre-wrap;line-height:1.5}
+.entry img{display:block;width:100%;max-height:520px;object-fit:cover;background:var(--ice)}
+.daybanner{border-radius:var(--r);padding:16px;color:#fff;background:linear-gradient(135deg,var(--navy),var(--blue));margin-bottom:14px}
+.daybanner h2{font-size:22px;font-weight:900}
+
+/* Info */
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fact{background:var(--ice);border-radius:16px;padding:12px}
+.fact .v{font-size:20px;font-weight:900;color:var(--navy)}
+.fact .k{font-size:12px;color:var(--muted);font-weight:500;margin-top:2px}
+.tip{display:flex;gap:12px;padding:12px 0;border-top:1px solid var(--ice)}
+.tip:first-of-type{border-top:0}
+.tip .i{font-size:24px;flex:none;width:32px;text-align:center}
+.tip b{display:block;margin-bottom:2px}
+.tip p{margin:0;color:var(--muted);font-size:14px;line-height:1.45}
+
+/* Summary */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat{background:var(--ice);border-radius:16px;padding:12px;text-align:center}
+.stat .v{font-size:28px;font-weight:900;color:var(--accent)}
+.stat .k{font-size:12px;color:var(--muted);font-weight:700}
+.gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;border-radius:16px;overflow:hidden}
+.gallery img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
+.q{padding:10px 0;border-top:1px solid var(--ice)}
+.q:first-child{border-top:0}
+.q .k{font-size:12px;color:var(--muted);font-weight:700}
+
+/* Buttons & forms */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 20px;border-radius:16px;font-weight:800;background:var(--accent);color:#fff;font-size:16px}
+.btn.sec{background:var(--ice);color:var(--navy)}
+.btn.ghost{background:transparent;color:var(--blue)}
+.btn.block{width:100%}
+.btn.wa{background:#25d366}
+.field{margin-bottom:14px}
+.field label{display:block;font-weight:700;font-size:14px;margin-bottom:6px}
+.field input,.field select,.field textarea{width:100%;border:2px solid var(--line);border-radius:14px;padding:12px 14px;background:#fff;font-size:16px;outline:none}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--blue)}
+.field textarea{min-height:110px;resize:vertical}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg button{padding:10px 14px;border-radius:12px;border:2px solid var(--line);background:#fff;font-weight:700;font-size:14px}
+.seg button.on{border-color:var(--navy);background:var(--navy);color:#fff}
+.photo-prev{width:100%;border-radius:14px;margin-top:8px;display:block;max-height:260px;object-fit:cover}
+
+/* Sheet */
+.scrim{position:fixed;inset:0;background:rgba(11,31,58,.45);z-index:50;display:flex;align-items:flex-end;justify-content:center;animation:fade .15s}
+.sheet{background:#fff;width:100%;max-width:640px;border-radius:24px 24px 0 0;padding:10px 18px calc(18px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto;animation:up .22s ease-out}
+.sheet .grab{width:44px;height:5px;border-radius:9px;background:var(--line);margin:0 auto 12px}
+.sheet h2{font-size:22px;font-weight:900;margin-bottom:14px}
+.sheet .acts{display:flex;gap:10px;margin-top:6px}
+.sheet .acts .btn{flex:1}
+@keyframes up{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+@keyframes fade{from{opacity:0}}
+
+.toast{position:fixed;bottom:calc(96px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:12px 16px;border-radius:14px;z-index:60;display:flex;gap:14px;align-items:center;font-weight:500;box-shadow:var(--sh);max-width:92vw}
+.toast button{color:var(--accent2);font-weight:800}
+.sync{position:fixed;top:calc(8px + env(safe-area-inset-top));left:12px;z-index:40;font-size:11px;font-weight:700;padding:4px 9px;border-radius:99px;background:rgba(255,255,255,.9);color:var(--muted)}
+.sync.off{color:var(--late)}
+
+.pick{display:grid;gap:12px}
+.pick .hh{background:#fff;border-radius:var(--r);padding:14px;box-shadow:var(--sh);display:block}
+.pick .hh b{display:block;margin-bottom:10px}
+.pick .pchip{font-size:16px;padding:6px 14px 6px 6px}
+.pick .pchip .av{width:30px;height:30px}
+
+@media (min-width:700px){ .hero h1{font-size:44px} }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<nav class="tabs" id="tabs" hidden><div class="in">
+  <button data-v="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20l6-10 4 6 2-3 6 7z"/><circle cx="17" cy="6" r="2"/></svg>בית</button>
+  <button data-v="gear"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="7" width="16" height="13" rx="3"/><path d="M9 7V5a3 3 0 016 0v2M9 13l2 2 4-4"/></svg>ציוד</button>
+  <button data-v="rem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0112 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 004 0"/></svg>תזכורות</button>
+  <button data-v="journal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 012-2h12v18H6a2 2 0 01-2-2z"/><path d="M8 7h6M8 11h6"/></svg>יומן</button>
+  <button data-v="info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="10" r="3"/><path d="M12 21s-7-6-7-11a7 7 0 0114 0c0 5-7 11-7 11z"/></svg>האתר</button>
+</div></nav>
+<div class="sync" id="sync" hidden></div>
+
+<script src="config.js"></script>
+<script>
+'use strict';
+/* ---------- נתוני הטיול ---------- */
+const TRIP = { out: '2027-01-17', back: '2027-01-21', lat: 42.266, lon: 23.606 };
+const HH = [
+  { id: 'h1', name: 'אסתי ובנצי', color: '#7a5af8', people: ['אסתי', 'בנצי'] },
+  { id: 'h2', name: 'בית שרית', color: '#2f7bff', people: ['שרית', 'טליה', 'נועה', 'הלל', 'חננאל'] },
+  { id: 'h3', name: 'בני ודסי', color: '#ff5a1f', people: ['בני', 'דסי'] },
+  { id: 'h4', name: 'בית הלל', color: '#12b76a', people: ['הלל', 'אוריאל', 'יאיר'] }
+];
+const PEOPLE = [];
+HH.forEach(h => h.people.forEach((n, i) => PEOPLE.push({ id: h.id + 'p' + i, name: n, hh: h.id, color: h.color })));
+PEOPLE.forEach(p => { p.label = PEOPLE.filter(q => q.name === p.name).length > 1 ? p.name + ' (' + hhById(p.hh).name + ')' : p.name; });
+const DAYS = [
+  { n: 1, date: '2027-01-17', title: 'יוצאים לדרך', sub: 'טיסה באל על ונחיתה בסופיה' },
+  { n: 2, date: '2027-01-18', title: 'יום סקי ראשון', sub: '' },
+  { n: 3, date: '2027-01-19', title: 'יום סקי שני', sub: '' },
+  { n: 4, date: '2027-01-20', title: 'יום סקי שלישי', sub: '' },
+  { n: 5, date: '2027-01-21', title: 'חוזרים הביתה', sub: 'טיסה בישראייר' }
+];
+const CATS = ['בגדי סקי', 'בגדים', 'מסמכים', 'אוכל', 'בריאות', 'חשמל', 'כללי'];
+const WEEK = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];
+
+function hhById(id) { return HH.find(h => h.id === id) || HH[0]; }
+function personById(id) { return PEOPLE.find(p => p.id === id); }
+
+/* רשימות פתיחה (נשמרות בענן פעם אחת, ואז כל אחד יכול לשנות) */
+function seeds() {
+  const out = [];
+  const g = (cat, mode, list) => list.forEach(text => out.push({ id: 'g_' + rid(), data: { t: 'gear', text, cat, mode, by: '', ts: Date.now() } }));
+  g('בגדי סקי', 'each', ['מעיל סקי', 'מכנסי סקי', 'חולצות תרמיות (2–3 סטים)', 'מכנסיים תרמיים', 'גרבי סקי ארוכות', 'כפפות סקי + זוג רזרבי', 'כובע צמר ובאף לצוואר', 'משקפי סקי', 'פליז או שכבת ביניים', 'נעליים חמות ואטומות לשלג']);
+  g('בגדים', 'each', ['בגדים לערב ולבית', 'פיג׳מה חמה', 'בגד ים (לבריכה או ספא)', 'כפכפים', 'משקפי שמש']);
+  g('מסמכים', 'each', ['דרכונים בתוקף לכולם', 'ביטוח נסיעות עם כיסוי סקי', 'כרטיסי טיסה (אל על הלוך, ישראייר חזור)', 'כרטיס אשראי', 'יורו במזומן']);
+  g('בריאות', 'each', ['קרם הגנה SPF 50', 'שפתון עם הגנה', 'קרם לחות לפנים ולידיים', 'תרופות קבועות', 'משככי כאבים', 'פלסטרים לשלפוחיות', 'מדבקות חימום לידיים']);
+  g('חשמל', 'each', ['מטענים', 'סוללה ניידת', 'מתאם לשקע אירופאי', 'אוזניות']);
+  g('אוכל', 'one', ['חטיפי אנרגיה לגלישה', 'שוקולדים', 'פיצוחים ופירות יבשים', 'קפה, תה וסוכר', 'מרקים אינסטנט', 'טונה ושימורים', 'פסטה ורוטב', 'קרקרים ועוגיות', 'תרמוס לשתייה חמה', 'כלים חד פעמיים']);
+  const r = (date, text) => out.push({ id: 'r_' + rid(), data: { t: 'rem', text, date, done: false, ts: Date.now() } });
+  r('2026-12-25', 'לבדוק שהדרכונים של כולם בתוקף');
+  r('2026-12-28', 'לעשות ביטוח נסיעות עם כיסוי סקי');
+  r('2027-01-03', 'להזמין השכרת ציוד סקי וסקי־פס');
+  r('2027-01-05', 'לסגור הסעה מסופיה לבורוביץ (כשעה וחצי נסיעה)');
+  r('2027-01-10', 'לחלק מי מביא מה מהאוכל');
+  r('2027-01-14', 'להוציא יורו במזומן');
+  r('2027-01-16', 'צ׳ק־אין אונליין לאל על ולשקול מזוודות');
+  r('2027-01-17', 'יוצאים! להגיע לנתב״ג 3 שעות לפני הטיסה');
+  r('2027-01-20', 'צ׳ק־אין אונליין לישראייר לחזור');
+  out.push({ id: 'info', data: { t: 'info', outNo: '', outTime: '', backNo: '', backTime: '', hotel: '', notes: '' } });
+  return out;
+}
+
+/* ---------- כלים ---------- */
+function rid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+function todayStr() { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function dayDiff(a, b) { return Math.round((new Date(b + 'T12:00') - new Date(a + 'T12:00')) / 864e5); }
+function fmtDate(s) { if (!s) return ''; const d = new Date(s + 'T12:00'); return d.getDate() + '.' + (d.getMonth() + 1); }
+function weekday(s) { return WEEK[new Date(s + 'T12:00').getDay()]; }
+function initials(name) { return name.trim().slice(0, 1); }
+function avatar(p, size) { return `<span class="av" style="background:${p.color}${size ? ';width:' + size + 'px;height:' + size + 'px' : ''}">${esc(initials(p.name))}</span>`; }
+function timeAgo(ts) { const d = new Date(ts); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
+
+/* ---------- זיהוי: מי אני ---------- */
+const LS = { me: 'bv_me', key: 'bv_key', cache: 'bv_cache', queue: 'bv_queue', since: 'bv_since' };
+const params = new URLSearchParams(location.search);
+if (params.get('k')) localStorage.setItem(LS.key, params.get('k'));
+const TRIP_KEY = localStorage.getItem(LS.key) || '';
+if (TRIP_KEY && params.get('k') !== TRIP_KEY) { params.set('k', TRIP_KEY); history.replaceState(null, '', location.pathname + '?' + params.toString() + location.hash); }
+let me = localStorage.getItem(LS.me) || '';
+function myHH() { const p = personById(me); return p ? p.hh : ''; }
+
+/* ---------- שמירה וסנכרון ---------- */
+const store = { rows: new Map(), since: null, online: null, loaded: false };
+let queue = [];
+try { queue = JSON.parse(localStorage.getItem(LS.queue) || '[]'); } catch (e) { queue = []; }
+try {
+  const c = JSON.parse(localStorage.getItem(LS.cache) || 'null');
+  if (c && c.key === TRIP_KEY) { c.rows.forEach(r => store.rows.set(r.id, r)); store.since = c.since || null; }
+} catch (e) {}
+queue.forEach(q => store.rows.set(q.id, { id: q.id, data: q.data, deleted: q.deleted, updated_at: '' }));
+
+function saveCache() {
+  const rows = [...store.rows.values()];
+  try { localStorage.setItem(LS.cache, JSON.stringify({ key: TRIP_KEY, since: store.since, rows })); }
+  catch (e) {
+    try { localStorage.setItem(LS.cache, JSON.stringify({ key: TRIP_KEY, since: null, rows: rows.map(r => r.data && r.data.photo ? { ...r, data: { ...r.data, photo: '' } } : r) })); } catch (e2) {}
+  }
+}
+function saveQueue() { try { localStorage.setItem(LS.queue, JSON.stringify(queue)); } catch (e) {} }
+
+async function rpc(fn, body) {
+  const C = window.TRIP_CLOUD;
+  const res = await fetch(C.url + '/rest/v1/rpc/' + fn, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: C.key, Authorization: 'Bearer ' + C.key }, body: JSON.stringify(body) });
+  if (!res.ok) throw new Error('http ' + res.status);
+  return res.json();
+}
+function setOnline(v) { store.online = v; const el = document.getElementById('sync'); el.hidden = v !== false; el.className = 'sync off'; el.textContent = 'אין חיבור · נשמר בטלפון'; }
+
+let pulling = false;
+const DEMO = params.has('demo'); // בדיקה במחשב בלבד, בלי ענן
+async function pull() {
+  if (DEMO) { if (!store.rows.size) { seeds().forEach(s => store.rows.set(s.id, { id: s.id, data: s.data, deleted: false, updated_at: '' })); render(); } return; }
+  if (!TRIP_KEY || pulling) return;
+  pulling = true;
+  try {
+    const first = !store.since;
+    const rows = await rpc('trip_list', { p_key: TRIP_KEY, p_since: store.since });
+    setOnline(true);
+    let changed = false;
+    rows.forEach(r => {
+      if (queue.some(q => q.id === r.id)) return; // שינוי שלי שעוד לא עלה
+      store.rows.set(r.id, r); changed = true;
+      if (!store.since || r.updated_at > store.since) store.since = r.updated_at;
+    });
+    if (first && rows.length === 0 && store.rows.size === 0 && !store.loaded) {
+      seeds().forEach(s => put(s.id, s.data, false, true));
+      changed = true;
+    }
+    store.loaded = true;
+    if (changed) { saveCache(); render(); }
+  } catch (e) { setOnline(false); }
+  pulling = false;
+  flush();
+}
+let flushing = false;
+async function flush() {
+  if (flushing || !queue.length || !TRIP_KEY || DEMO) return;
+  flushing = true;
+  try {
+    while (queue.length) {
+      const q = queue[0];
+      const t = await rpc('trip_put', { p_key: TRIP_KEY, p_id: q.id, p_data: q.data, p_deleted: q.deleted });
+      if (!t) throw new Error('refused');
+      queue.shift(); saveQueue();
+      const r = store.rows.get(q.id); if (r) r.updated_at = t;
+      setOnline(true);
+    }
+    saveCache();
+  } catch (e) { setOnline(false); }
+  flushing = false;
+}
+function put(id, data, deleted, silent) {
+  store.rows.set(id, { id, data, deleted: !!deleted, updated_at: '' });
+  queue = queue.filter(q => q.id !== id); queue.push({ id, data, deleted: !!deleted }); saveQueue(); saveCache();
+  if (!silent) { render(); flush(); }
+}
+function all(type) { const out = []; store.rows.forEach(r => { if (!r.deleted && r.data && r.data.t === type) out.push({ id: r.id, ...r.data }); }); return out; }
+function get(id) { const r = store.rows.get(id); return r && !r.deleted ? r.data : null; }
+function upd(id, patch) { const cur = get(id); if (!cur) return; put(id, { ...cur, ...patch }); }
+function del(id, what) {
+  const r = store.rows.get(id); if (!r) return; const old = r.data;
+  put(id, old, true);
+  toast((what || 'נמחק'), () => put(id, old, false));
+}
+setInterval(() => { if (document.visibilityState === 'visible') pull(); }, 12000);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') pull(); });
+window.addEventListener('online', pull);
+
+/* ---------- ניווט ---------- */
+let view = (location.hash || '#home').slice(1);
+let ui = { cat: 'הכל', day: null, remShowDone: false };
+window.addEventListener('hashchange', () => { view = (location.hash || '#home').slice(1); render(); scrollTo(0, 0); });
+document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => { location.hash = b.dataset.v; });
+
+function render() {
+  if (document.querySelector('.scrim')) { pendingRender = true; return; }
+  pendingRender = false;
+  const app = document.getElementById('app');
+  const tabs = document.getElementById('tabs');
+  if (!TRIP_KEY) { tabs.hidden = true; app.innerHTML = noKeyView(); return; }
+  if (!me) { tabs.hidden = true; app.innerHTML = pickView(); bindPick(); return; }
+  tabs.hidden = false;
+  const main = view.split('/')[0];
+  tabs.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === (main === 'summary' ? 'journal' : main)));
+  const views = { home: homeView, gear: gearView, rem: remView, journal: journalView, info: infoView, summary: summaryView };
+  app.innerHTML = (views[main] || homeView)();
+  bind();
+}
+let pendingRender = false;
+
+/* ---------- כותרת ---------- */
+function hero(title, sub, extra) {
+  const p = personById(me);
+  let flakes = '';
+  for (let i = 0; i < 14; i++) flakes += `<span class="flake" style="right:${(i * 7.3) % 100}%;top:${-10 - (i * 13) % 40}px;animation-duration:${6 + (i % 5)}s;animation-delay:${-(i * 0.9)}s">❄</span>`;
+  return `<header class="hero">${flakes}<div class="wrap">
+    <div class="top"><span class="tag">🏔️ בורוביץ · <bdi dir="ltr">17–21.1.2027</bdi></span>
+    ${p ? `<button class="me-btn" data-act="who">${avatar(p)}${esc(p.label)}</button>` : ''}</div>
+    <h1>${title}</h1>${sub ? `<p>${sub}</p>` : ''}${extra || ''}</div>
+    <svg class="mtn" viewBox="0 0 400 90" preserveAspectRatio="none"><path d="M0 90 L0 60 L60 22 L95 48 L150 6 L205 52 L250 28 L300 58 L350 18 L400 50 L400 90Z" fill="rgba(255,255,255,.14)"/><path d="M0 90 L0 72 L70 44 L120 66 L185 30 L240 70 L300 46 L360 70 L400 58 L400 90Z" fill="#eef5ff"/></svg>
+  </header>`;
+}
+
+/* ---------- בית ---------- */
+function homeView() {
+  const t = todayStr();
+  const toGo = dayDiff(t, TRIP.out);
+  const tripDay = DAYS.find(d => d.date === t);
+  let countCard;
+  if (toGo > 0) countCard = `<div class="count"><div class="big">${toGo}</div><div><div class="lbl">${toGo === 1 ? 'יום אחד' : 'ימים'} עד הטיסה</div><div class="muted small">יום ${weekday(TRIP.out)}, 17 בינואר · אל על לסופיה</div></div></div>`;
+  else if (tripDay) countCard = `<div class="count"><div class="big">${tripDay.n}</div><div><div class="lbl">יום ${tripDay.n} מתוך 5 · ${esc(tripDay.title)}</div><div class="muted small">ספרו מה היה היום ביומן</div></div></div><a class="btn block" style="margin-top:14px" href="#journal/${tripDay.n}">✍️ לכתוב ביומן של היום</a>`;
+  else countCard = `<div class="count"><div class="big">🏁</div><div><div class="lbl">הטיול הסתיים</div><div class="muted small">איזה כיף היה! הנה הסיכום</div></div></div><a class="btn block" style="margin-top:14px" href="#summary">לסיכום הטיול</a>`;
+
+  const info = get('info') || {};
+  const gear = all('gear'); const mh = myHH();
+  const myItems = gear.filter(g => g.mode === 'each' || g.by === mh);
+  const myDone = myItems.filter(g => isChecked(g, mh)).length;
+  const pct = myItems.length ? Math.round(myDone / myItems.length * 100) : 0;
+  const rems = all('rem').filter(r => !r.done).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 3);
+
+  return hero('סקי ב<span>בורוביץ</span> ⛷️', 'רוזנטל ושוורץ · 13 נוסעים, 4 משפחות') + `
+  <main class="wrap pull">
+    <section class="card">${countCard}</section>
+    <section class="card">
+      <div class="flights">
+        <button class="flight out" data-act="flights" style="text-align:right"><div class="k">הלוך · ${weekday(TRIP.out)}</div><div class="v">17.1</div><div class="air">✈ אל על</div><div class="det">${esc([info.outNo, info.outTime].filter(Boolean).join(' · ') || 'הוסיפו מספר טיסה ושעה')}</div></button>
+        <button class="flight back" data-act="flights" style="text-align:right"><div class="k">חזור · ${weekday(TRIP.back)}</div><div class="v">21.1</div><div class="air">✈ ישראייר</div><div class="det">${esc([info.backNo, info.backTime].filter(Boolean).join(' · ') || 'הוסיפו מספר טיסה ושעה')}</div></button>
+      </div>
+      ${info.hotel ? `<p style="margin:12px 2px 0"><b>🏨 לינה:</b> ${esc(info.hotel)}</p>` : `<button class="link" data-act="flights" style="margin-top:12px">+ להוסיף פרטי מלון</button>`}
+    </section>
+
+    <div class="sec-title"><h2>הציוד של ${esc(hhById(mh).name)}</h2><a class="link" href="#gear">לרשימה</a></div>
+    <section class="card"><div style="display:flex;justify-content:space-between;font-weight:700"><span>ארזתם ${myDone} מתוך ${myItems.length}</span><span style="color:var(--accent)">${pct}%</span></div><div class="bar"><i style="width:${pct}%"></i></div>
+      <div class="dots" style="margin-top:14px;gap:12px;flex-wrap:wrap">${HH.map(h => { const it = gear.filter(g => g.mode === 'each' || g.by === h.id); const d = it.filter(g => isChecked(g, h.id)).length; return `<span class="small"><b style="color:${h.color}">●</b> ${esc(h.name)} ${it.length ? Math.round(d / it.length * 100) : 0}%</span>`; }).join('')}</div>
+    </section>
+
+    <div class="sec-title"><h2>תזכורות קרובות</h2><a class="link" href="#rem">לכל התזכורות</a></div>
+    <section class="list">${rems.length ? rems.map(remRow).join('') : `<div class="empty">אין תזכורות פתוחות 🎉</div>`}</section>
+
+    <div class="sec-title"><h2>מזג האוויר בבורוביץ</h2><span class="muted small">תחזית לימים הקרובים</span></div>
+    <section class="card"><div class="weather" id="weather"><span class="muted">טוען תחזית…</span></div></section>
+
+    <div class="sec-title"><h2>מי נוסע</h2></div>
+    <section class="card people">${HH.map(h => `<div class="hh"><b style="color:${h.color}">${esc(h.name)}</b><div class="chips">${PEOPLE.filter(p => p.hh === h.id).map(p => `<span class="pchip">${avatar(p)}${esc(p.name)}</span>`).join('')}</div></div>`).join('')}</section>
+  </main>`;
+}
+
+/* ---------- ציוד ---------- */
+function chkId(g, hh) { return 'c_' + g.id + '_' + hh; }
+function isChecked(g, hh) { const k = g.mode === 'one' ? 'all' : hh; const c = get(chkId(g, k)); return !!(c && c.v); }
+function gearView() {
+  const gear = all('gear'); const mh = myHH();
+  const cats = ['הכל', ...CATS.filter(c => gear.some(g => g.cat === c))];
+  if (!cats.includes(ui.cat)) ui.cat = 'הכל';
+  const shown = gear.filter(g => ui.cat === 'הכל' || g.cat === ui.cat);
+  const groups = CATS.map(c => [c, shown.filter(g => g.cat === c).sort((a, b) => (a.ts || 0) - (b.ts || 0))]).filter(x => x[1].length);
+  return hero('מה מביאים 🎒', 'כל משפחה מסמנת מה ארזה. באוכל – מסמנים מי מביא') + `
+  <main class="wrap pull">
+    <div class="filters">${cats.map(c => `<button class="fchip ${c === ui.cat ? 'on' : ''}" data-cat="${esc(c)}">${esc(c)}<span class="n">${c === 'הכל' ? gear.length : gear.filter(g => g.cat === c).length}</span></button>`).join('')}</div>
+    ${groups.map(([c, items]) => `<section class="list"><h4>${esc(c)}${items[0].mode === 'one' ? ' · אחד לכולם' : ' · כל משפחה'}</h4>${items.map(g => gearRow(g, mh)).join('')}</section>`).join('') || `<div class="list"><div class="empty">אין פריטים. לחצו על + כדי להוסיף</div></div>`}
+  </main><button class="fab" data-act="addGear" aria-label="הוספה">+</button>`;
+}
+function gearRow(g, mh) {
+  if (g.mode === 'one') {
+    const on = isChecked(g, 'all'); const by = g.by ? hhById(g.by) : null;
+    return `<div class="row ${on ? 'done' : ''}"><button class="chk ${on ? 'on' : ''}" data-chk="${g.id}" data-hh="all" aria-label="סימון"></button>
+      <div class="main"><div class="t">${esc(g.text)}</div><div class="sub">${by ? `<span class="pill" style="background:${by.color};color:#fff">מביאים: ${esc(by.name)}</span>` : `<button class="pill soon" data-act="claim" data-id="${g.id}">מי מביא? אני!</button>`}</div></div>
+      <button class="more" data-act="editGear" data-id="${g.id}" aria-label="עריכה">⋯</button></div>`;
+  }
+  const on = isChecked(g, mh);
+  return `<div class="row ${on ? 'done' : ''}"><button class="chk ${on ? 'on' : ''}" data-chk="${g.id}" data-hh="${mh}" aria-label="סימון"></button>
+    <div class="main"><div class="t">${esc(g.text)}</div><div class="sub"><span class="dots">${HH.map(h => `<span class="dot ${isChecked(g, h.id) ? 'on' : ''}" style="${isChecked(g, h.id) ? 'background:' + h.color : ''}" title="${esc(h.name)}">${esc(initials(h.name.replace('בית ', '')))}</span>`).join('')}</span></div></div>
+    <button class="more" data-act="editGear" data-id="${g.id}" aria-label="עריכה">⋯</button></div>`;
+}
+function gearSheet(id) {
+  const g = id ? get(id) : { text: '', cat: ui.cat !== 'הכל' ? ui.cat : 'כללי', mode: 'each', by: '' };
+  sheet(`<h2>${id ? 'עריכת פריט' : 'פריט חדש'}</h2>
+    <div class="field"><label>מה צריך להביא?</label><input id="f_text" value="${esc(g.text)}" placeholder="למשל: מחממי ידיים"></div>
+    <div class="field"><label>קטגוריה</label><div class="seg" id="f_cat">${CATS.map(c => `<button type="button" class="${c === g.cat ? 'on' : ''}" data-v="${esc(c)}">${esc(c)}</button>`).join('')}</div></div>
+    <div class="field"><label>מי צריך להביא?</label><div class="seg" id="f_mode"><button type="button" class="${g.mode === 'each' ? 'on' : ''}" data-v="each">כל משפחה</button><button type="button" class="${g.mode === 'one' ? 'on' : ''}" data-v="one">אחד לכולם</button></div></div>
+    <div class="field" id="f_bywrap" ${g.mode === 'one' ? '' : 'hidden'}><label>מי מביא?</label><select id="f_by"><option value="">עוד לא נקבע</option>${HH.map(h => `<option value="${h.id}" ${g.by === h.id ? 'selected' : ''}>${esc(h.name)}</option>`).join('')}</select></div>
+    <div class="acts">${id ? `<button class="btn sec" data-x="del">מחיקה</button>` : ''}<button class="btn" data-x="save">שמירה</button></div>`, (s) => {
+    segBind(s, '#f_cat'); segBind(s, '#f_mode', v => { s.querySelector('#f_bywrap').hidden = v !== 'one'; });
+    s.querySelector('[data-x="save"]').onclick = () => {
+      const text = s.querySelector('#f_text').value.trim(); if (!text) { s.querySelector('#f_text').focus(); return; }
+      const data = { ...g, t: 'gear', text, cat: segVal(s, '#f_cat'), mode: segVal(s, '#f_mode'), by: s.querySelector('#f_by').value, ts: g.ts || Date.now() };
+      closeSheet(); put(id || 'g_' + rid(), data);
+    };
+    const d = s.querySelector('[data-x="del"]'); if (d) d.onclick = () => { closeSheet(); del(id, 'הפריט נמחק'); };
+    if (!id) setTimeout(() => s.querySelector('#f_text').focus(), 250);
+  });
+}
+
+/* ---------- תזכורות ---------- */
+function remRow(r) {
+  const t = todayStr(); const dd = dayDiff(t, r.date);
+  const pill = r.done ? '' : dd < 0 ? `<span class="pill late">באיחור</span>` : dd === 0 ? `<span class="pill today">היום</span>` : dd === 1 ? `<span class="pill today">מחר</span>` : dd <= 7 ? `<span class="pill soon">בעוד ${dd} ימים</span>` : '';
+  const who = r.doneBy ? personById(r.doneBy) : null;
+  return `<div class="row ${r.done ? 'done' : ''}"><button class="chk ${r.done ? 'on' : ''}" data-rem="${r.id}" aria-label="בוצע"></button>
+    <div class="main"><div class="t">${esc(r.text)}</div><div class="sub"><span>${weekday(r.date)} ${fmtDate(r.date)}</span>${pill}${r.done && who ? `<span>· סימן/ה ${esc(who.name)}</span>` : ''}</div></div>
+    <button class="more" data-act="editRem" data-id="${r.id}" aria-label="עריכה">⋯</button></div>`;
+}
+function remView() {
+  const rs = all('rem').sort((a, b) => a.date.localeCompare(b.date));
+  const t = todayStr();
+  const open = rs.filter(r => !r.done), done = rs.filter(r => r.done);
+  const late = open.filter(r => r.date < t), now = open.filter(r => r.date >= t && dayDiff(t, r.date) <= 7), later = open.filter(r => dayDiff(t, r.date) > 7);
+  const block = (title, arr) => arr.length ? `<section class="list"><h4>${title}</h4>${arr.map(remRow).join('')}</section>` : '';
+  return hero('תזכורות 🔔', 'כל מה שצריך לסגור לפני הטיסה. מי שסוגר – מסמן') + `
+  <main class="wrap pull">
+    ${block('באיחור', late)}${block('השבוע', now)}${block('בהמשך', later)}
+    ${!open.length ? `<section class="list"><div class="empty">הכל סגור! 🎉</div></section>` : ''}
+    ${done.length ? `<button class="btn ghost block" data-act="toggleDone">${ui.remShowDone ? 'להסתיר' : 'להציג'} ${done.length} שבוצעו</button>${ui.remShowDone ? block('בוצעו', done) : ''}` : ''}
+  </main><button class="fab" data-act="addRem" aria-label="הוספה">+</button>`;
+}
+function calLink(r) {
+  const d = r.date.replace(/-/g, ''); const n = new Date(r.date + 'T12:00'); n.setDate(n.getDate() + 1);
+  const d2 = n.getFullYear() + String(n.getMonth() + 1).padStart(2, '0') + String(n.getDate()).padStart(2, '0');
+  return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent('סקי בורוביץ: ' + r.text) + '&dates=' + d + '/' + d2;
+}
+function remSheet(id) {
+  const r = id ? get(id) : { text: '', date: todayStr() };
+  sheet(`<h2>${id ? 'עריכת תזכורת' : 'תזכורת חדשה'}</h2>
+    <div class="field"><label>מה צריך לעשות?</label><input id="f_text" value="${esc(r.text)}" placeholder="למשל: להזמין מונית לשדה"></div>
+    <div class="field"><label>עד מתי?</label><input id="f_date" type="date" value="${esc(r.date)}"></div>
+    ${id ? `<a class="btn sec block" style="margin-bottom:12px" target="_blank" rel="noopener" href="${calLink(r)}">📅 להוסיף ליומן בטלפון</a>` : ''}
+    <div class="acts">${id ? `<button class="btn sec" data-x="del">מחיקה</button>` : ''}<button class="btn" data-x="save">שמירה</button></div>`, (s) => {
+    s.querySelector('[data-x="save"]').onclick = () => {
+      const text = s.querySelector('#f_text').value.trim(); const date = s.querySelector('#f_date').value;
+      if (!text) { s.querySelector('#f_text').focus(); return; } if (!date) { s.querySelector('#f_date').focus(); return; }
+      closeSheet(); put(id || 'r_' + rid(), { ...r, t: 'rem', text, date, done: !!r.done, ts: r.ts || Date.now() });
+    };
+    const d = s.querySelector('[data-x="del"]'); if (d) d.onclick = () => { closeSheet(); del(id, 'התזכורת נמחקה'); };
+    if (!id) setTimeout(() => s.querySelector('#f_text').focus(), 250);
+  });
+}
+
+/* ---------- יומן ---------- */
+function journalView() {
+  const t = todayStr();
+  const parts = view.split('/');
+  let n = +parts[1] || ui.day || (DAYS.find(d => d.date === t) || (t > TRIP.back ? DAYS[4] : DAYS[0])).n;
+  ui.day = n;
+  const day = DAYS.find(d => d.n === n);
+  const entries = all('jr').filter(e => e.day === n).sort((a, b) => a.ts - b.ts);
+  const counts = n2 => all('jr').filter(e => e.day === n2).length;
+  return hero('היומן שלנו 📸', 'כל אחד כותב ומעלה תמונות. בסוף יוצא סיכום הטיול') + `
+  <main class="wrap pull">
+    <div class="days">${DAYS.map(d => `<a class="dchip ${d.n === n ? 'on' : ''}" href="#journal/${d.n}"><div class="w">${weekday(d.date)}</div><div class="n">${fmtDate(d.date)}</div><div class="c">${counts(d.n) ? counts(d.n) + ' רשומות' : ''}</div></a>`).join('')}</div>
+    <section class="daybanner"><div class="small" style="opacity:.8">יום ${n} מתוך 5</div><h2>${esc(day.title)}</h2>${day.sub ? `<div class="small" style="opacity:.85;margin-top:4px">${esc(day.sub)}</div>` : ''}</section>
+    ${entries.map(entryCard).join('') || `<section class="list"><div class="empty">${day.date > t ? 'היום הזה עוד לא הגיע. כשתגיעו – ספרו כאן מה היה ✨' : 'עוד אין רשומות ליום הזה. תהיו הראשונים!'}</div></section>`}
+    <a class="btn sec block" href="#summary" style="margin:6px 0 20px">🏆 סיכום הטיול</a>
+  </main><button class="fab" data-act="addEntry" aria-label="רשומה חדשה">+</button>`;
+}
+function entryCard(e) {
+  const p = personById(e.who) || { name: 'מישהו', color: '#999' };
+  return `<article class="entry"><div class="hd">${avatar(p)}<div style="flex:1"><div class="who">${esc(p.label || p.name)}</div><div class="tm">${timeAgo(e.ts)}</div></div>${e.who === me ? `<button class="more" data-act="editEntry" data-id="${e.id}" aria-label="עריכה">⋯</button>` : ''}</div>
+    ${e.text ? `<div class="tx">${esc(e.text)}</div>` : ''}${e.photo && /^data:image\/(jpeg|png|webp);base64,/.test(e.photo) ? `<img src="${e.photo}" alt="" loading="lazy">` : ''}</article>`;
+}
+function entrySheet(id) {
+  const e = id ? get(id) : { text: '', photo: '', day: ui.day };
+  let photo = e.photo || '';
+  sheet(`<h2>${id ? 'עריכת רשומה' : 'מה היה היום?'}</h2>
+    <div class="field"><label>איזה יום?</label><div class="seg" id="f_day">${DAYS.map(d => `<button type="button" class="${d.n === e.day ? 'on' : ''}" data-v="${d.n}">${weekday(d.date)} ${fmtDate(d.date)}</button>`).join('')}</div></div>
+    <div class="field"><label>ספרו בכמה מילים</label><textarea id="f_text" placeholder="הירידה הראשונה, מי נפל, מה אכלנו…">${esc(e.text)}</textarea></div>
+    <div class="field"><label>תמונה</label><label class="btn sec block" style="font-weight:700">📷 לבחור תמונה<input id="f_photo" type="file" accept="image/*" hidden></label><img id="f_prev" class="photo-prev" ${photo ? `src="${photo}"` : 'hidden'} alt=""></div>
+    <div class="acts">${id ? `<button class="btn sec" data-x="del">מחיקה</button>` : ''}<button class="btn" data-x="save">שמירה</button></div>`, (s) => {
+    segBind(s, '#f_day');
+    s.querySelector('#f_photo').onchange = async (ev) => {
+      const f = ev.target.files[0]; if (!f) return;
+      const btn = s.querySelector('[data-x="save"]'); btn.disabled = true; btn.textContent = 'מכין תמונה…';
+      try { photo = await shrink(f); const im = s.querySelector('#f_prev'); im.src = photo; im.hidden = false; } catch (err) { toast('לא הצלחתי לקרוא את התמונה'); }
+      btn.disabled = false; btn.textContent = 'שמירה';
+    };
+    s.querySelector('[data-x="save"]').onclick = () => {
+      const text = s.querySelector('#f_text').value.trim();
+      if (!text && !photo) { s.querySelector('#f_text').focus(); return; }
+      const day = +segVal(s, '#f_day');
+      closeSheet(); ui.day = day;
+      put(id || 'j_' + rid(), { ...e, t: 'jr', day, text, photo, who: e.who || me, ts: e.ts || Date.now() });
+      if (('#journal/' + day) !== location.hash) location.hash = 'journal/' + day;
+    };
+    const d = s.querySelector('[data-x="del"]'); if (d) d.onclick = () => { closeSheet(); del(id, 'הרשומה נמחקה'); };
+  });
+}
+function shrink(file) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file); const img = new Image();
+    img.onload = () => {
+      let max = 1280, q = 0.72, out;
+      const c = document.createElement('canvas');
+      for (let i = 0; i < 6; i++) {
+        const k = Math.min(1, max / Math.max(img.width, img.height));
+        c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        out = c.toDataURL('image/jpeg', q);
+        if (out.length < 300000) break;
+        max = Math.round(max * 0.8); q = Math.max(0.5, q - 0.06);
+      }
+      URL.revokeObjectURL(url); resolve(out);
+    };
+    img.onerror = reject; img.src = url;
+  });
+}
+
+/* ---------- סיכום ---------- */
+const QS = [['best', 'הרגע הכי טוב שלי'], ['funny', 'הכי מצחיק שהיה'], ['again', 'מה נעשה שוב בפעם הבאה']];
+function summaryView() {
+  const js = all('jr'); const photos = js.filter(e => e.photo).sort((a, b) => a.day - b.day || a.ts - b.ts);
+  const sums = all('sum'); const writers = new Set(js.map(e => e.who)).size;
+  const info = get('summary') || {};
+  return hero('סיכום הטיול 🏆', 'בורוביץ 2027 · רוזנטל ושוורץ') + `
+  <main class="wrap pull">
+    <section class="card"><div class="stats"><div class="stat"><div class="v">5</div><div class="k">ימים</div></div><div class="stat"><div class="v">${js.length}</div><div class="k">רשומות ביומן</div></div><div class="stat"><div class="v">${photos.length}</div><div class="k">תמונות</div></div></div>
+      <p class="muted small" style="margin:12px 0 0">${writers ? writers + ' מתוך 13 כתבו ביומן' : 'עוד אף אחד לא כתב ביומן'}</p></section>
+    <div class="sec-title"><h2>הסיכום שלנו</h2><button class="link" data-act="editSummary">${info.text ? 'עריכה' : '+ לכתוב'}</button></div>
+    <section class="card">${info.text ? `<div style="white-space:pre-wrap;line-height:1.55">${esc(info.text)}</div>` : `<div class="muted">סיכום משותף של כל הטיול. כל אחד יכול לכתוב ולערוך.</div>`}</section>
+    ${photos.length ? `<div class="sec-title"><h2>התמונות</h2></div><section class="gallery">${photos.map(e => `<a href="#journal/${e.day}"><img src="${/^data:image\/(jpeg|png|webp);base64,/.test(e.photo) ? e.photo : ''}" alt="" loading="lazy"></a>`).join('')}</section>` : ''}
+    <div class="sec-title"><h2>כל אחד מספר</h2><button class="link" data-act="mySum">${get('sum_' + me) ? 'לערוך את שלי' : '+ להוסיף את שלי'}</button></div>
+    ${sums.length ? sums.map(s => { const p = personById(s.who); if (!p) return ''; return `<section class="card"><div style="display:flex;align-items:center;gap:10px;margin-bottom:6px">${avatar(p)}<h3>${esc(p.label)}</h3></div>${QS.filter(([k]) => s[k]).map(([k, l]) => `<div class="q"><div class="k">${l}</div><div>${esc(s[k])}</div></div>`).join('')}</section>`; }).join('') : `<section class="list"><div class="empty">כל אחד יכול לענות על שלוש שאלות קצרות על הטיול</div></section>`}
+    <div class="sec-title"><h2>יום אחרי יום</h2></div>
+    <section class="list">${DAYS.map(d => { const c = js.filter(e => e.day === d.n); return `<a class="row" href="#journal/${d.n}"><span class="av" style="background:var(--navy)">${d.n}</span><div class="main"><div class="t">${esc(d.title)}</div><div class="sub">${weekday(d.date)} ${fmtDate(d.date)} · ${c.length} רשומות</div></div><span class="muted">‹</span></a>`; }).join('')}</section>
+    <button class="btn wa block" data-act="shareSum" style="margin-bottom:20px">לשתף את הסיכום בוואטסאפ</button>
+  </main>`;
+}
+function mySumSheet() {
+  const s = get('sum_' + me) || {};
+  sheet(`<h2>הסיכום שלי</h2>${QS.map(([k, l]) => `<div class="field"><label>${l}</label><input id="q_${k}" value="${esc(s[k] || '')}"></div>`).join('')}
+    <div class="acts"><button class="btn" data-x="save">שמירה</button></div>`, (el) => {
+    el.querySelector('[data-x="save"]').onclick = () => { const d = { t: 'sum', who: me }; QS.forEach(([k]) => d[k] = el.querySelector('#q_' + k).value.trim()); closeSheet(); put('sum_' + me, d); };
+  });
+}
+function summaryTextSheet() {
+  const s = get('summary') || { t: 'summaryText', text: '' };
+  sheet(`<h2>סיכום הטיול</h2><div class="field"><textarea id="f_text" style="min-height:180px" placeholder="איך היה? מה נזכור?">${esc(s.text)}</textarea></div><div class="acts"><button class="btn" data-x="save">שמירה</button></div>`, (el) => {
+    el.querySelector('[data-x="save"]').onclick = () => { closeSheet(); put('summary', { t: 'summaryText', text: el.querySelector('#f_text').value.trim() }); };
+  });
+}
+function shareSummary() {
+  const js = all('jr'); const info = get('summary') || {};
+  let txt = '⛷️ סיכום טיול הסקי בבורוביץ 17–21.1.2027\nרוזנטל ושוורץ · 13 נוסעים\n\n';
+  if (info.text) txt += info.text + '\n\n';
+  all('sum').forEach(s => { const p = personById(s.who); if (!p) return; txt += '• ' + p.label + ': ' + (s.best || s.funny || s.again) + '\n'; });
+  txt += '\n📸 ' + js.filter(e => e.photo).length + ' תמונות ו-' + js.length + ' רשומות ביומן\n' + location.origin + location.pathname + '?k=' + TRIP_KEY + '#summary';
+  open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank');
+}
+
+/* ---------- על האתר ---------- */
+function infoView() {
+  const tips = [
+    ['🏔️', 'האתר', 'בורוביץ הוא אתר הסקי הוותיק ביותר בבולגריה. הוא נוסד ב-1896 כאתר נופש של מלכי בולגריה, ונמצא בהרי הרילה, ליד מוסלה – ההר הגבוה ביותר בבלקן (2,925 מ׳).'],
+    ['🚡', 'שלושה אזורי גלישה', 'ייסטרבץ – אליו עולים ברכבל הגונדולה מהכפר. מרקודז׳יק – האזור הגבוה, עם שלג טוב לאורך העונה. מרטינובי באראקי – מסלולים ביער. ליד הכפר יש מסלולים קלים למתחילים ולילדים.'],
+    ['🚗', 'איך מגיעים', 'מנמל התעופה של סופיה כ-70 ק״מ, בערך שעה עד שעה וחצי נסיעה. כדאי לסגור הסעה מראש.'],
+    ['💶', 'כסף', 'בולגריה עברה ליורו בינואר 2026. כרטיסי אשראי עובדים כמעט בכל מקום, אבל כדאי מעט מזומן לקיוסקים על ההר.'],
+    ['🕐', 'שעה', 'אותה שעה כמו בישראל. אין צורך להזיז שעון.'],
+    ['🔌', 'חשמל', 'שקע אירופאי עגול. תקע ישראלי שטוח עם שני פינים בדרך כלל נכנס, לתקע עם שלושה פינים צריך מתאם.'],
+    ['🥶', 'מזג אוויר', 'בינואר בדרך כלל בין אפס למינוס עשר מעלות, ועל ההר קר יותר ויכולה להיות רוח. מתלבשים בשכבות.'],
+    ['🎿', 'השכרה וסקי־פס', 'בכפר יש הרבה חנויות השכרה ובתי ספר לסקי עם מדריכים. כדאי לבדוק מחירים ולהזמין מראש לכל המשפחות יחד.'],
+    ['🚑', 'חירום', 'מספר חירום באירופה: 112. לשמור את מספר הביטוח בטלפון.']
+  ];
+  return hero('על בורוביץ 🏔️', 'מה כדאי לדעת לפני שנוסעים') + `
+  <main class="wrap pull">
+    <section class="card"><div class="facts">
+      <div class="fact"><div class="v">1,350 מ׳</div><div class="k">גובה הכפר</div></div>
+      <div class="fact"><div class="v">~2,500 מ׳</div><div class="k">הנקודה הגבוהה בגלישה</div></div>
+      <div class="fact"><div class="v">~58 ק״מ</div><div class="k">מסלולי סקי</div></div>
+      <div class="fact"><div class="v">~70 ק״מ</div><div class="k">מסופיה</div></div>
+    </div></section>
+    <section class="card">${tips.map(([i, b, p]) => `<div class="tip"><span class="i">${i}</span><div><b>${b}</b><p>${p}</p></div></div>`).join('')}</section>
+    <section class="card"><h3 style="margin-bottom:8px">הפרטים שלנו</h3><p class="muted small" style="margin:0 0 12px">טיסות, מלון והערות – כולם רואים</p>
+      ${infoDetails()}<button class="btn sec block" data-act="flights" style="margin-top:12px">עריכת הפרטים</button></section>
+    <a class="btn sec block" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Borovets+Bulgaria">🗺️ בורוביץ במפה</a>
+    <p class="muted small" style="text-align:center;margin:16px 0 24px">מספרים בקירוב. מחירים ושעות פתיחה כדאי לבדוק לפני הנסיעה.</p>
+  </main>`;
+}
+function infoDetails() {
+  const i = get('info') || {};
+  const row = (k, v) => v ? `<div class="q"><div class="k">${k}</div><div style="white-space:pre-wrap">${esc(v)}</div></div>` : '';
+  const html = row('הלוך – אל על', [i.outNo, i.outTime].filter(Boolean).join(' · ')) + row('חזור – ישראייר', [i.backNo, i.backTime].filter(Boolean).join(' · ')) + row('מלון', i.hotel) + row('הערות', i.notes);
+  return html || `<div class="muted">עוד לא הוזנו פרטים</div>`;
+}
+function infoSheet() {
+  const i = get('info') || { t: 'info' };
+  const f = (id, l, v, ph) => `<div class="field"><label>${l}</label><input id="${id}" value="${esc(v || '')}" placeholder="${ph}"></div>`;
+  sheet(`<h2>פרטי הטיול</h2>${f('i_outNo', 'הלוך – מספר טיסה של אל על', i.outNo, 'למשל LY 5xx')}${f('i_outTime', 'הלוך – שעת המראה', i.outTime, 'למשל 06:30')}
+    ${f('i_backNo', 'חזור – מספר טיסה של ישראייר', i.backNo, 'למשל 6H xxx')}${f('i_backTime', 'חזור – שעת המראה', i.backTime, 'למשל 18:00')}
+    ${f('i_hotel', 'מלון / דירה', i.hotel, 'שם המקום')}
+    <div class="field"><label>הערות</label><textarea id="i_notes" placeholder="הסעה, טלפונים חשובים…">${esc(i.notes || '')}</textarea></div>
+    <div class="acts"><button class="btn" data-x="save">שמירה</button></div>`, (s) => {
+    s.querySelector('[data-x="save"]').onclick = () => {
+      const d = { t: 'info' }; ['outNo', 'outTime', 'backNo', 'backTime', 'hotel', 'notes'].forEach(k => d[k] = s.querySelector('#i_' + k).value.trim());
+      closeSheet(); put('info', d);
+    };
+  });
+}
+
+/* ---------- מסכי כניסה ---------- */
+function noKeyView() {
+  return hero('סקי ב<span>בורוביץ</span> ⛷️', '') + `<main class="wrap pull"><section class="card"><h2>צריך את הקישור של המשפחה</h2><p class="muted">כדי לראות את האפליקציה, פתחו אותה מהקישור ששלחו לכם בוואטסאפ.</p></section></main>`;
+}
+function pickView() {
+  return hero('ברוכים הבאים! ⛷️', 'מי אתה? בוחרים פעם אחת') + `<main class="wrap pull"><div class="pick">${HH.map(h => `<div class="hh"><b style="color:${h.color}">${esc(h.name)}</b><div class="chips">${PEOPLE.filter(p => p.hh === h.id).map(p => `<button class="pchip" data-me="${p.id}">${avatar(p)}${esc(p.name)}</button>`).join('')}</div></div>`).join('')}</div></main>`;
+}
+function bindPick() { document.querySelectorAll('[data-me]').forEach(b => b.onclick = () => { me = b.dataset.me; localStorage.setItem(LS.me, me); render(); }); }
+
+function whoSheet() {
+  sheet(`<h2>הגדרות</h2>
+    <div class="field"><label>אני</label><select id="w_me">${HH.map(h => `<optgroup label="${esc(h.name)}">${PEOPLE.filter(p => p.hh === h.id).map(p => `<option value="${p.id}" ${p.id === me ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</optgroup>`).join('')}</select></div>
+    <button class="btn wa block" data-x="share" style="margin-bottom:10px">לשלוח את האפליקציה למשפחה</button>
+    <p class="muted small">איך מוסיפים למסך הבית: באייפון – כפתור השיתוף ואז "הוסף למסך הבית". באנדרואיד – שלוש הנקודות ואז "הוספה למסך הבית".</p>
+    <div class="acts"><button class="btn" data-x="save">שמירה</button></div>`, (s) => {
+    s.querySelector('[data-x="save"]').onclick = () => { me = s.querySelector('#w_me').value; localStorage.setItem(LS.me, me); closeSheet(); render(); };
+    s.querySelector('[data-x="share"]').onclick = () => {
+      const link = location.origin + location.pathname + '?k=' + TRIP_KEY;
+      open('https://wa.me/?text=' + encodeURIComponent('⛷️ האפליקציה של טיול הסקי בבורוביץ – ציוד, תזכורות ויומן משותף:\n' + link), '_blank');
+    };
+  });
+}
+
+/* ---------- רכיבים ---------- */
+function sheet(html, onOpen) {
+  closeSheet();
+  const scrim = document.createElement('div'); scrim.className = 'scrim';
+  scrim.innerHTML = `<div class="sheet" role="dialog" aria-modal="true"><div class="grab"></div>${html}</div>`;
+  scrim.addEventListener('click', e => { if (e.target === scrim) closeSheet(); });
+  document.body.appendChild(scrim);
+  onOpen && onOpen(scrim.querySelector('.sheet'));
+}
+function closeSheet() { const s = document.querySelector('.scrim'); if (s) s.remove(); if (pendingRender) setTimeout(render, 0); }
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
+function segBind(s, sel, cb) { s.querySelectorAll(sel + ' button').forEach(b => b.onclick = () => { s.querySelectorAll(sel + ' button').forEach(x => x.classList.remove('on')); b.classList.add('on'); cb && cb(b.dataset.v); }); }
+function segVal(s, sel) { const b = s.querySelector(sel + ' button.on'); return b ? b.dataset.v : ''; }
+let toastT;
+function toast(msg, undo) {
+  document.querySelectorAll('.toast').forEach(t => t.remove()); clearTimeout(toastT);
+  const t = document.createElement('div'); t.className = 'toast'; t.innerHTML = `<span>${esc(msg)}</span>${undo ? '<button>ביטול</button>' : ''}`;
+  if (undo) t.querySelector('button').onclick = () => { undo(); t.remove(); };
+  document.body.appendChild(t); toastT = setTimeout(() => t.remove(), 5000);
+}
+
+function bind() {
+  const A = {
+    who: whoSheet, flights: infoSheet, addGear: () => gearSheet(), addRem: () => remSheet(), addEntry: () => entrySheet(),
+    editSummary: summaryTextSheet, mySum: mySumSheet, shareSum: shareSummary,
+    toggleDone: () => { ui.remShowDone = !ui.remShowDone; render(); }
+  };
+  document.querySelectorAll('[data-act]').forEach(b => b.onclick = (e) => {
+    e.preventDefault(); const a = b.dataset.act, id = b.dataset.id;
+    if (a === 'editGear') return gearSheet(id);
+    if (a === 'editRem') return remSheet(id);
+    if (a === 'editEntry') return entrySheet(id);
+    if (a === 'claim') return upd(id, { by: myHH() });
+    A[a] && A[a]();
+  });
+  document.querySelectorAll('[data-cat]').forEach(b => b.onclick = () => { ui.cat = b.dataset.cat; render(); });
+  document.querySelectorAll('[data-chk]').forEach(b => b.onclick = () => {
+    const g = { id: b.dataset.chk }; const hh = b.dataset.hh; const cid = chkId(g, hh); const cur = get(cid);
+    put(cid, { t: 'chk', v: !(cur && cur.v), by: me });
+  });
+  document.querySelectorAll('[data-rem]').forEach(b => b.onclick = () => { const r = get(b.dataset.rem); upd(b.dataset.rem, { done: !r.done, doneBy: !r.done ? me : '' }); });
+  if (document.getElementById('weather')) loadWeather();
+}
+
+/* ---------- מזג אוויר (Open-Meteo, חינם) ---------- */
+let wxCache = null;
+const WX = c => c === 0 ? '☀️' : c <= 2 ? '🌤️' : c === 3 ? '☁️' : c <= 48 ? '🌫️' : c <= 67 ? '🌧️' : c <= 77 ? '🌨️' : c <= 82 ? '🌦️' : c <= 86 ? '❄️' : '⛈️';
+async function loadWeather() {
+  const el = document.getElementById('weather');
+  try {
+    if (!wxCache) {
+      const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${TRIP.lat}&longitude=${TRIP.lon}&elevation=1350&daily=weather_code,temperature_2m_max,temperature_2m_min,snowfall_sum&timezone=Europe%2FSofia&forecast_days=7`);
+      wxCache = await r.json();
+    }
+    const d = wxCache.daily; const box = document.getElementById('weather'); if (!box) return;
+    box.innerHTML = d.time.map((t, i) => `<div class="wday"><div class="d">${i === 0 ? 'היום' : weekday(t)}</div><div class="e">${WX(d.weather_code[i])}</div><div class="t">${Math.round(d.temperature_2m_max[i])}° / ${Math.round(d.temperature_2m_min[i])}°</div><div class="s">${d.snowfall_sum[i] >= 0.5 ? '❄ ' + Math.round(d.snowfall_sum[i]) + ' ס״מ' : ''}</div></div>`).join('');
+  } catch (e) { if (el) el.innerHTML = '<span class="muted">התחזית לא זמינה כרגע</span>'; }
+}
+
+render();
+pull();
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
