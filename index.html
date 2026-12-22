@@ -169,6 +169,13 @@ nav.tabs button.on{color:var(--accent)}
 .tip p{margin:0;color:var(--muted);font-size:14px;line-height:1.45}
 
 /* Summary */
+.rec{padding:12px 0;border-top:1px solid var(--ice)}.rec:first-child{border-top:0;padding-top:0}
+.rec-h{display:flex;justify-content:space-between;align-items:center;gap:8px}.rec-h b{font-size:17px}
+.rec-w{font-size:13px;color:var(--blue);font-weight:700;margin:3px 0}
+.rec p{margin:4px 0 6px;color:var(--muted);font-size:14px;line-height:1.45}
+.prices{width:100%;border-collapse:collapse;margin-bottom:6px}.prices th,.prices td{padding:9px 6px;text-align:right;border-bottom:1px solid var(--ice);font-size:14px}
+.prices th{color:var(--muted);font-size:12px}.prices td:not(:first-child){font-weight:800;color:var(--navy)}
+.srcs{font-size:13px;line-height:1.9}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .stat{background:var(--ice);border-radius:16px;padding:12px;text-align:center}
 .stat .v{font-size:28px;font-weight:900;color:var(--accent)}
@@ -775,6 +782,55 @@ function shareSummary() {
 }
 
 /* ---------- על האתר ---------- */
+/* ---------- המלצות (נבדק ברשת ב-22.12.2026) ---------- */
+function recsHtml() {
+  const L = (u, t) => `<a class="link" target="_blank" rel="noopener" href="${u}">${t}</a>`;
+  const place = (name, star, where, why, link) => `<div class="rec"><div class="rec-h"><b>${name}</b>${star ? `<span class="pill">⭐ ${star}</span>` : ''}</div><div class="rec-w">📍 ${where}</div><p>${why}</p>${link || ''}</div>`;
+  return `
+  <div class="sec-title"><h2>🎫 מחירי סקי־פס</h2></div>
+  <section class="card">
+    <table class="prices"><thead><tr><th></th><th>יום</th><th>6 ימים</th></tr></thead><tbody>
+      <tr><td>מבוגר</td><td>€57</td><td>€282</td></tr>
+      <tr><td>נוער 14–22 ו-65+</td><td>€45</td><td>€222</td></tr>
+      <tr><td>ילד 7–13</td><td>€34</td><td>€169</td></tr>
+      <tr><td>מתחת לגיל 7</td><td colspan="2">חינם, עם מבוגר שיש לו כרטיס</td></tr>
+    </tbody></table>
+    <div class="tip"><span class="i">💡</span><div><b>חוסכים</b><p>2 מבוגרים עם עד 3 ילדים בגילאי 7–13 מקבלים 20% הנחה על הכרטיסים של המבוגרים, רק בקופה. יש גם חצי יום בבוקר (€45 למבוגר). על כל כרטיס מוסיפים בערך €2.60 לכרטיס הנטען.</p></div></div>
+    <div class="tip"><span class="i">🌙</span><div><b>סקי לילה</b><p>בדרך כלל רביעי עד שבת, 18:30–22:00. אצלנו זה יוצא ביום רביעי 20.1 בערב. לא כלול בכרטיס היומי (בערך €32–34).</p></div></div>
+    <p class="muted small" style="margin:8px 0 0">מחירון רשמי מ-15.12.2026. כדאי לשאול בקופה על מחיר ל-3–4 ימים.</p>
+  </section>
+
+  <div class="sec-title"><h2>🎿 השכרת ציוד ליד הגונדולה</h2></div>
+  <section class="card">
+    ${place('Borosport', '4.7 (95 ביקורות)', 'צמוד לתחנת הגונדולה', 'ההמלצה שלנו: הכי קרוב, עם ביקורות טובות על השירות ועל הצוות. יש גם בית ספר לסקי. מחירון מוקדם: סקי + מקלות + מגפיים €20 ליום למבוגר, €15 לילד. 6 ימים €97 למבוגר, €66 לילד. קסדה €5 ליום. בעומס יכול להיות צפוף.', L('https://www.tripadvisor.com/Attraction_Review-g303647-d19813371-Reviews-Borosport_Ski_Rentals-Borovets_Sofia_Region.html', 'ביקורות ב-Tripadvisor'))}
+    ${place('Ski Depot Mountain', '', 'כמה מטרים מהגונדולה', 'מטיילים כותבים שהצוות עוזר ושהמחיר זול.', L('https://www.tripadvisor.com/Attraction_Review-g303647-d25295308-Reviews-Ski_Depot_Mountain_Borovets-Borovets_Sofia_Region.html', 'ביקורות ב-Tripadvisor'))}
+    ${place('Ski & Board Traventuria', '', 'כ-5 דקות הליכה מהגונדולה', 'מתאימים היטב את הציוד, והציוד חדש. ציוד ברמה גבוהה עולה תוספת.', L('https://www.tripadvisor.com/Attraction_Review-g303647-d7361895-Reviews-Ski_Board_Traventuria_Borovets-Borovets_Sofia_Region.html', 'ביקורות ב-Tripadvisor'))}
+    ${place('Alpin Rent', '4.9 (297 ביקורות)', 'בין שתי המעליות, לא ממש ליד הגונדולה', 'הדירוג הכי גבוה באזור.', '')}
+    <p class="muted small" style="margin:8px 0 0">טיפ: להזמין מראש לכל 12 הנוסעים יחד ולבקש הנחת קבוצה.</p>
+  </section>
+
+  <div class="sec-title"><h2>👨‍🏫 מדריכים בעברית</h2></div>
+  <section class="card">
+    ${place('Ollie Moly (אולי מולי)', '', 'שני סניפים ליד המעליות ואזור המתחילים', 'בית ספר לסקי וסנובורד עם מדריכים שמדברים עברית, אנגלית, רוסית ובולגרית. לילדים מגיל 3 ולמבוגרים, ממתחילים עד מתקדמים. יש גם השכרת ציוד. המחירים לא מופיעים באתר, צריך לשאול.', L('https://olliemoly.com/ski-snowboard-school', 'לאתר ולהרשמה'))}
+    <div class="tip"><span class="i">💶</span><div><b>כמה עולה שיעור (לפי בית הספר של Borosport)</b><p>קבוצה, 4 שעות ביום: מבוגר €54 ליום, €110 ל-3 ימים. ילד עד 13: €45 ליום, €96 ל-3 ימים. שיעור פרטי לשעה: אדם אחד €48, שניים €80. שעתיים: €86 לאחד, €129 לשניים.</p></div></div>
+    <div class="tip"><span class="i">📌</span><div><b>חשוב</b><p>מדריך בעברית צריך להזמין מראש, אין הבטחה שיהיה פנוי במקום. קבוצות מתחילים פותחות בדרך כלל ביום ראשון או שני.</p></div></div>
+  </section>
+
+  <div class="sec-title"><h2>🏰 מה עוד עושים באזור</h2></div>
+  <section class="card">
+    <div class="tip"><span class="i">👑</span><div><b>ארמון צארסקה ביסטריצה</b><p>ארמון הציד של מלכי בולגריה, בערך קילומטר וחצי מהכפר. אפשר ללכת ברגל. לבדוק שעות פתיחה בחורף.</p></div></div>
+    <div class="tip"><span class="i">🚡</span><div><b>גונדולה לנוף</b><p>גם מי שלא גולש יכול לעלות בגונדולה לייסטרבץ ולראות את הרי הרילה ואת מוסאלה, ההר הגבוה בבלקן.</p></div></div>
+    <div class="tip"><span class="i">🛷</span><div><b>אופנועי שלג</b><p>סיורים מודרכים באופנועי שלג ביער. אחת הפעילויות הפופולריות באתר.</p></div></div>
+    <div class="tip"><span class="i">⛪</span><div><b>מנזר רילה</b><p>המנזר המפורסם של בולגריה. טיול יום, נסיעה ארוכה בכביש הררי, אז כדאי לצאת מוקדם ועם נהג.</p></div></div>
+    <div class="tip"><span class="i">🏘️</span><div><b>סמוקוב</b><p>עיירה היסטורית ליד בורוביץ, עם כנסיות יפות ובעלי מלאכה. מתאים לחצי יום בלי סקי.</p></div></div>
+    <div class="tip"><span class="i">♨️</span><div><b>ספא ובריכה</b><p>ברוב המלונות הגדולים יש ספא ובריכה מחוממת. מצוין אחרי יום על המסלולים.</p></div></div>
+  </section>
+
+  <section class="card"><h3 style="margin-bottom:6px">מאיפה המידע</h3><p class="muted small" style="margin:0 0 8px">נבדק ב-22.12.2026. מחירים משתנים, לוודא לפני תשלום.</p>
+    <div class="srcs">${L('https://www.makeyourtravell.com/en/info/borovets-ski-prices', 'מחירי סקי־פס והשכרה')} · ${L('https://www.makeyourtravell.com/en/info/ski-lessons-borovets', 'מחירי שיעורים')} · ${L('https://insidebulgaria.com/en/lift-pass-prices-in-bansko-pamporovo-and-borovets-for-the-2026-2027-season/', 'InsideBulgaria')} · ${L('https://www.tripadvisor.com/Attractions-g303647-Activities-c61-t186-Borovets_Sofia_Region.html', 'השכרות ב-Tripadvisor')} · ${L('https://olliemoly.com', 'Ollie Moly')}</div>
+  </section>`;
+}
+
 function infoView() {
   const tips = [
     ['🏔️', 'האתר', 'בורוביץ הוא אתר הסקי הוותיק ביותר בבולגריה. הוא נוסד ב-1896 כאתר נופש של מלכי בולגריה, ונמצא בהרי הרילה, ליד מוסלה – ההר הגבוה ביותר בבלקן (2,925 מ׳).'],
@@ -796,6 +852,7 @@ function infoView() {
       <div class="fact"><div class="v">~70 ק״מ</div><div class="k">מסופיה</div></div>
     </div></section>
     <section class="card">${tips.map(([i, b, p]) => `<div class="tip"><span class="i">${i}</span><div><b>${b}</b><p>${p}</p></div></div>`).join('')}</section>
+    ${recsHtml()}
     <section class="card"><h3 style="margin-bottom:8px">הפרטים שלנו</h3><p class="muted small" style="margin:0 0 12px">טיסות, מלון והערות – כולם רואים</p>
       ${infoDetails()}<button class="btn sec block" data-act="flights" style="margin-top:12px">עריכת הפרטים</button></section>
     <a class="btn sec block" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Borovets+Bulgaria">🗺️ בורוביץ במפה</a>
