@@ -198,6 +198,9 @@ nav.tabs button.on{color:var(--accent)}
 /* Sheet */
 .scrim{position:fixed;inset:0;background:rgba(11,31,58,.45);z-index:50;display:flex;align-items:flex-end;justify-content:center;animation:fade .15s}
 .sheet{background:#fff;width:100%;max-width:640px;border-radius:24px 24px 0 0;padding:10px 18px calc(18px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto;animation:up .22s ease-out}
+.sheet{position:relative}
+.sheet .x{position:absolute;top:10px;left:12px;width:40px;height:40px;border-radius:50%;background:var(--ice);color:var(--navy);font-size:18px;font-weight:800;display:grid;place-items:center}
+.sheet h2{padding-left:48px}
 .sheet .grab{width:44px;height:5px;border-radius:9px;background:var(--line);margin:0 auto 12px}
 .sheet h2{font-size:22px;font-weight:900;margin-bottom:14px}
 .sheet .acts{display:flex;gap:10px;margin-top:6px}
@@ -405,7 +408,23 @@ window.addEventListener('online', pull);
 let view = (location.hash || '#home').slice(1);
 let ui = { cat: 'הכל', day: null, remShowDone: false };
 window.addEventListener('hashchange', () => { view = (location.hash || '#home').slice(1); render(); scrollTo(0, 0); });
-document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => { location.hash = b.dataset.v; });
+/* מעבר בין מסכים בלי לצבור היסטוריה: כפתור "אחורה" של הטלפון לא צריך כמה לחיצות */
+let sheetEntry = false, pendingBack = false, afterBack = null;
+function go(h) {
+  if (pendingBack) { afterBack = () => go(h); return; }
+  if ((location.hash || '#home').slice(1) === h) return;
+  history.replaceState(history.state, '', location.pathname + location.search + '#' + h);
+  view = h; render(); scrollTo(0, 0);
+}
+document.addEventListener('click', e => {
+  const a = e.target.closest('a[href^="#"]'); if (!a) return;
+  e.preventDefault(); go(a.getAttribute('href').slice(1));
+});
+window.addEventListener('popstate', () => {
+  if (pendingBack) { pendingBack = false; const f = afterBack; afterBack = null; f && f(); return; }
+  if (document.querySelector('.scrim')) closeSheet(true);
+});
+document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => go(b.dataset.v));
 /* הזזה באצבע בין המסכים. בעברית המסך הבא נמצא משמאל, אז מושכים ימינה כדי להתקדם */
 const TAB_ORDER = ['home', 'gear', 'rem', 'journal', 'info'];
 let swipeFrom = null, slideDir = 0;
@@ -425,7 +444,7 @@ document.addEventListener('touchend', e => {
   const next = i + (dx > 0 ? 1 : -1);
   if (next < 0 || next >= TAB_ORDER.length) return;
   slideDir = dx > 0 ? 1 : -1;
-  location.hash = TAB_ORDER[next];
+  go(TAB_ORDER[next]);
 }, { passive: true });
 
 function render() {
@@ -692,7 +711,7 @@ function entrySheet(id) {
       closeSheet(); ui.day = day;
       const data = { ...e, t: 'jr', day, text, media, who: e.who || me, ts: e.ts || Date.now() }; delete data.photo;
       put(id || 'j_' + rid(), data);
-      if (('#journal/' + day) !== location.hash) location.hash = 'journal/' + day;
+      go('journal/' + day);
     };
     const d = s.querySelector('[data-x="del"]'); if (d) d.onclick = () => { closeSheet(); del(id, 'התיעוד נמחק'); };
   });
@@ -829,14 +848,20 @@ function whoSheet() {
 
 /* ---------- רכיבים ---------- */
 function sheet(html, onOpen) {
-  closeSheet();
+  const old = document.querySelector('.scrim'); if (old) old.remove();
+  else { history.pushState({ sheet: 1 }, ''); sheetEntry = true; }
   const scrim = document.createElement('div'); scrim.className = 'scrim';
-  scrim.innerHTML = `<div class="sheet" role="dialog" aria-modal="true"><div class="grab"></div>${html}</div>`;
+  scrim.innerHTML = `<div class="sheet" role="dialog" aria-modal="true"><div class="grab"></div><button class="x" type="button" aria-label="סגירה">✕</button>${html}</div>`;
+  scrim.querySelector('.x').onclick = () => closeSheet();
   scrim.addEventListener('click', e => { if (e.target === scrim) closeSheet(); });
   document.body.appendChild(scrim);
   onOpen && onOpen(scrim.querySelector('.sheet'));
 }
-function closeSheet() { const s = document.querySelector('.scrim'); if (s) s.remove(); if (pendingRender) setTimeout(render, 0); }
+function closeSheet(fromBack) {
+  const s = document.querySelector('.scrim'); if (s) s.remove();
+  if (sheetEntry) { sheetEntry = false; if (!fromBack) { pendingBack = true; history.back(); } }
+  if (pendingRender) setTimeout(render, 0);
+}
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
 function segBind(s, sel, cb) { s.querySelectorAll(sel + ' button').forEach(b => b.onclick = () => { s.querySelectorAll(sel + ' button').forEach(x => x.classList.remove('on')); b.classList.add('on'); cb && cb(b.dataset.v); }); }
 function segVal(s, sel) { const b = s.querySelector(sel + ' button.on'); return b ? b.dataset.v : ''; }
