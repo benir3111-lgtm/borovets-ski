@@ -77,6 +77,11 @@ h1,h2,h3{margin:0;line-height:1.15}
 .pchip .av{width:24px;height:24px;font-size:11px}
 
 .weather{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.snowrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.snowbox{border-radius:16px;padding:12px;background:linear-gradient(135deg,#e8f0ff,#fff);border:1.5px solid var(--line)}
+.snowbox .k{font-size:12px;font-weight:700;color:var(--muted)}
+.snowbox .v{font-size:34px;font-weight:900;color:var(--blue);line-height:1.1;margin:4px 0}
+.snowbox .v small{font-size:14px;font-weight:700}
 .wday{flex:none;width:72px;text-align:center;background:var(--ice);border-radius:14px;padding:10px 4px}
 .wday .d{font-size:12px;color:var(--muted);font-weight:500}
 .wday .e{font-size:24px;margin:4px 0}
@@ -131,7 +136,16 @@ nav.tabs button.on{color:var(--accent)}
 .entry .hd .who{font-weight:700}
 .entry .hd .tm{font-size:12px;color:var(--muted)}
 .entry .tx{padding:0 16px 14px;white-space:pre-wrap;line-height:1.5}
-.entry img{display:block;width:100%;max-height:520px;object-fit:cover;background:var(--ice)}
+.media{display:grid;gap:3px}.media.multi{grid-template-columns:1fr 1fr}
+.media .mi{display:block;width:100%;max-height:520px;object-fit:cover;background:#000}
+.media.multi .mi{aspect-ratio:1;height:100%}
+.thumbs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+.thumbs:empty{display:none}
+.th{position:relative;border-radius:12px;overflow:hidden;aspect-ratio:1;background:var(--ice)}
+.th img,.th video{width:100%;height:100%;object-fit:cover;display:block}
+.th button{position:absolute;top:4px;left:4px;width:28px;height:28px;border-radius:50%;background:rgba(11,31,58,.75);color:#fff;font-size:18px;line-height:1}
+.gallery video{width:100%;aspect-ratio:1;object-fit:cover;display:block}
+.vids{display:grid;gap:8px;margin-bottom:14px}.vids video{width:100%;border-radius:16px;background:#000;max-height:480px}
 .daybanner{border-radius:var(--r);padding:16px;color:#fff;background:linear-gradient(135deg,var(--navy),var(--blue));margin-bottom:14px}
 .daybanner h2{font-size:22px;font-weight:900}
 
@@ -203,7 +217,7 @@ nav.tabs button.on{color:var(--accent)}
   <button data-v="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20l6-10 4 6 2-3 6 7z"/><circle cx="17" cy="6" r="2"/></svg>בית</button>
   <button data-v="gear"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="7" width="16" height="13" rx="3"/><path d="M9 7V5a3 3 0 016 0v2M9 13l2 2 4-4"/></svg>ציוד</button>
   <button data-v="rem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0112 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 004 0"/></svg>תזכורות</button>
-  <button data-v="journal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 012-2h12v18H6a2 2 0 01-2-2z"/><path d="M8 7h6M8 11h6"/></svg>יומן</button>
+  <button data-v="journal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 012-2h12v18H6a2 2 0 01-2-2z"/><path d="M8 7h6M8 11h6"/></svg>יומן ותיעוד</button>
   <button data-v="info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="10" r="3"/><path d="M12 21s-7-6-7-11a7 7 0 0114 0c0 5-7 11-7 11z"/></svg>האתר</button>
 </div></nav>
 <div class="sync" id="sync" hidden></div>
@@ -437,8 +451,8 @@ function homeView() {
     <div class="sec-title"><h2>תזכורות קרובות</h2><a class="link" href="#rem">לכל התזכורות</a></div>
     <section class="list">${rems.length ? rems.map(remRow).join('') : `<div class="empty">אין תזכורות פתוחות 🎉</div>`}</section>
 
-    <div class="sec-title"><h2>מזג האוויר בבורוביץ</h2><span class="muted small">תחזית לימים הקרובים</span></div>
-    <section class="card"><div class="weather" id="weather"><span class="muted">טוען תחזית…</span></div></section>
+    <div class="sec-title"><h2>שלג ומזג אוויר</h2><span class="muted small">מתעדכן לבד</span></div>
+    <section class="card"><div id="snow"></div><div class="weather" id="weather"><span class="muted">טוען תחזית…</span></div></section>
 
     <div class="sec-title"><h2>מי נוסע</h2></div>
     <section class="card people">${HH.map(h => `<div class="hh"><b style="color:${h.color}">${esc(h.title || h.name)}</b><div class="chips">${PEOPLE.filter(p => p.hh === h.id).map(p => `<span class="pchip">${avatar(p)}${esc(p.name)}</span>`).join('')}</div></div>`).join('')}</section>
@@ -535,7 +549,7 @@ function remSheet(id) {
   });
 }
 
-/* ---------- יומן ---------- */
+/* ---------- יומן ותיעוד ---------- */
 function journalView() {
   const t = todayStr();
   const parts = view.split('/');
@@ -544,60 +558,110 @@ function journalView() {
   const day = DAYS.find(d => d.n === n);
   const entries = all('jr').filter(e => e.day === n).sort((a, b) => a.ts - b.ts);
   const counts = n2 => all('jr').filter(e => e.day === n2).length;
-  return hero('היומן שלנו 📸', 'כל אחד כותב ומעלה תמונות. בסוף יוצא סיכום הטיול') + `
+  return hero('יומן ותיעוד 📸', 'כל אחד כותב ומעלה תמונות וסרטונים. בסוף יוצא סיכום הטיול') + `
   <main class="wrap pull">
     <div class="days">${DAYS.map(d => `<a class="dchip ${d.n === n ? 'on' : ''}" href="#journal/${d.n}"><div class="w">${weekday(d.date)}</div><div class="n">${fmtDate(d.date)}</div><div class="c">${counts(d.n) ? counts(d.n) + ' רשומות' : ''}</div></a>`).join('')}</div>
     <section class="daybanner"><div class="small" style="opacity:.8">יום ${n} מתוך 5</div><h2>${esc(day.title)}</h2>${day.sub ? `<div class="small" style="opacity:.85;margin-top:4px">${esc(day.sub)}</div>` : ''}</section>
-    ${entries.map(entryCard).join('') || `<section class="list"><div class="empty">${day.date > t ? 'היום הזה עוד לא הגיע. כשתגיעו – ספרו כאן מה היה ✨' : 'עוד אין רשומות ליום הזה. תהיו הראשונים!'}</div></section>`}
+    ${entries.map(entryCard).join('') || `<section class="list"><div class="empty">${day.date > t ? 'היום הזה עוד לא הגיע. כשתגיעו – ספרו כאן מה היה ותעלו תמונות וסרטונים ✨' : 'עוד אין תיעוד ליום הזה. תהיו הראשונים!'}</div></section>`}
     <a class="btn sec block" href="#summary" style="margin:6px 0 20px">🏆 סיכום הטיול</a>
-  </main><button class="fab" data-act="addEntry" aria-label="רשומה חדשה">+</button>`;
+  </main><button class="fab" data-act="addEntry" aria-label="תיעוד חדש">+</button>`;
+}
+/* קבצים בענן: תיקייה לפי המפתח, כך שרק מי שיש לו את הקישור יכול להעלות */
+const MEDIA_BASE = window.TRIP_CLOUD.url + '/storage/v1/object/public/trip-media/';
+let mediaFolder = null;
+async function folder() {
+  if (!mediaFolder) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(TRIP_KEY)); mediaFolder = [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
+  return mediaFolder;
+}
+function mediaOf(e) { const m = Array.isArray(e.media) ? e.media.filter(x => x && typeof x.url === 'string') : []; if (e.photo) m.unshift({ type: 'image', url: e.photo }); return m; }
+function safeUrl(u) { return typeof u === 'string' && (u.startsWith(MEDIA_BASE) || /^data:image\/(jpeg|png|webp);base64,/.test(u)) ? u : ''; }
+function mediaHtml(list, cls) {
+  return list.map(m => { const u = safeUrl(m.url); if (!u) return ''; return m.type === 'video' ? `<video class="${cls}" src="${u}#t=0.1" controls playsinline preload="metadata"></video>` : `<img class="${cls}" src="${u}" alt="" loading="lazy">`; }).join('');
 }
 function entryCard(e) {
   const p = personById(e.who) || { name: 'מישהו', color: '#999' };
+  const m = mediaOf(e);
   return `<article class="entry"><div class="hd">${avatar(p)}<div style="flex:1"><div class="who">${esc(p.label || p.name)}</div><div class="tm">${timeAgo(e.ts)}</div></div>${e.who === me ? `<button class="more" data-act="editEntry" data-id="${e.id}" aria-label="עריכה">⋯</button>` : ''}</div>
-    ${e.text ? `<div class="tx">${esc(e.text)}</div>` : ''}${e.photo && /^data:image\/(jpeg|png|webp);base64,/.test(e.photo) ? `<img src="${e.photo}" alt="" loading="lazy">` : ''}</article>`;
+    ${e.text ? `<div class="tx">${esc(e.text)}</div>` : ''}${m.length ? `<div class="media ${m.length > 1 ? 'multi' : ''}">${mediaHtml(m, 'mi')}</div>` : ''}</article>`;
 }
+function uploadFile(blob, ext, type, onProgress) {
+  return folder().then(f => new Promise((resolve, reject) => {
+    const path = f + '/' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8) + '.' + ext;
+    const x = new XMLHttpRequest();
+    x.open('POST', window.TRIP_CLOUD.url + '/storage/v1/object/trip-media/' + path);
+    x.setRequestHeader('apikey', window.TRIP_CLOUD.key); x.setRequestHeader('Authorization', 'Bearer ' + window.TRIP_CLOUD.key);
+    x.setRequestHeader('Content-Type', type); x.setRequestHeader('x-upsert', 'false');
+    x.upload.onprogress = ev => ev.lengthComputable && onProgress && onProgress(ev.loaded / ev.total);
+    x.onload = () => x.status < 300 ? resolve(MEDIA_BASE + path) : reject(new Error('upload ' + x.status));
+    x.onerror = () => reject(new Error('net'));
+    x.send(blob);
+  }));
+}
+const VIDEO_MAX = 50 * 1024 * 1024;
 function entrySheet(id) {
-  const e = id ? get(id) : { text: '', photo: '', day: ui.day };
-  let photo = e.photo || '';
-  sheet(`<h2>${id ? 'עריכת רשומה' : 'מה היה היום?'}</h2>
+  const e = id ? get(id) : { text: '', day: ui.day };
+  let media = mediaOf(e); let busy = 0;
+  sheet(`<h2>${id ? 'עריכת תיעוד' : 'מה היה היום?'}</h2>
     <div class="field"><label>איזה יום?</label><div class="seg" id="f_day">${DAYS.map(d => `<button type="button" class="${d.n === e.day ? 'on' : ''}" data-v="${d.n}">${weekday(d.date)} ${fmtDate(d.date)}</button>`).join('')}</div></div>
     <div class="field"><label>ספרו בכמה מילים</label><textarea id="f_text" placeholder="הירידה הראשונה, מי נפל, מה אכלנו…">${esc(e.text)}</textarea></div>
-    <div class="field"><label>תמונה</label><label class="btn sec block" style="font-weight:700">📷 לבחור תמונה<input id="f_photo" type="file" accept="image/*" hidden></label><img id="f_prev" class="photo-prev" ${photo ? `src="${photo}"` : 'hidden'} alt=""></div>
+    <div class="field"><label>תמונות וסרטונים</label><label class="btn sec block" style="font-weight:700">📷 🎬 לבחור תמונות וסרטונים<input id="f_files" type="file" accept="image/*,video/*" multiple hidden></label>
+      <div class="muted small" style="margin-top:6px">סרטון עד 50MB (בערך דקה). אפשר לבחור כמה בבת אחת.</div>
+      <div class="thumbs" id="f_thumbs"></div><div class="small" id="f_status" style="margin-top:6px;font-weight:700;color:var(--blue)"></div></div>
     <div class="acts">${id ? `<button class="btn sec" data-x="del">מחיקה</button>` : ''}<button class="btn" data-x="save">שמירה</button></div>`, (s) => {
     segBind(s, '#f_day');
-    s.querySelector('#f_photo').onchange = async (ev) => {
-      const f = ev.target.files[0]; if (!f) return;
-      const btn = s.querySelector('[data-x="save"]'); btn.disabled = true; btn.textContent = 'מכין תמונה…';
-      try { photo = await shrink(f); const im = s.querySelector('#f_prev'); im.src = photo; im.hidden = false; } catch (err) { toast('לא הצלחתי לקרוא את התמונה'); }
-      btn.disabled = false; btn.textContent = 'שמירה';
+    const thumbs = s.querySelector('#f_thumbs'), status = s.querySelector('#f_status'), save = s.querySelector('[data-x="save"]');
+    const draw = () => {
+      thumbs.innerHTML = media.map((m, i) => `<div class="th">${mediaHtml([m], '').replace(' controls', ' muted')}<button type="button" data-rm="${i}" aria-label="הסרה">×</button></div>`).join('');
+      thumbs.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { media.splice(+b.dataset.rm, 1); draw(); });
+      save.disabled = busy > 0; save.textContent = busy > 0 ? 'מעלה…' : 'שמירה'; save.style.opacity = busy > 0 ? .6 : 1;
     };
-    s.querySelector('[data-x="save"]').onclick = () => {
+    draw();
+    s.querySelector('#f_files').onchange = async (ev) => {
+      const files = [...ev.target.files]; ev.target.value = '';
+      for (const f of files) {
+        const isVideo = f.type.startsWith('video/') || /\.(mov|mp4|webm)$/i.test(f.name);
+        if (isVideo && f.size > VIDEO_MAX) { toast('הסרטון "' + f.name + '" גדול מדי. עד 50MB, בערך דקה'); continue; }
+        busy++; draw();
+        try {
+          let url;
+          if (isVideo) {
+            const type = f.type || (/\.mov$/i.test(f.name) ? 'video/quicktime' : 'video/mp4');
+            const ext = type === 'video/quicktime' ? 'mov' : type === 'video/webm' ? 'webm' : 'mp4';
+            url = await uploadFile(f, ext, type, p => { status.textContent = 'מעלה סרטון… ' + Math.round(p * 100) + '%'; });
+            media.push({ type: 'video', url });
+          } else {
+            status.textContent = 'מכין תמונה…';
+            const blob = await shrink(f);
+            url = await uploadFile(blob, 'jpg', 'image/jpeg', p => { status.textContent = 'מעלה תמונה… ' + Math.round(p * 100) + '%'; });
+            media.push({ type: 'image', url });
+          }
+        } catch (err) { toast(navigator.onLine ? 'ההעלאה נכשלה. נסו שוב' : 'אין אינטרנט. נסו שוב כשיש קליטה'); }
+        busy--; status.textContent = ''; if (document.body.contains(s)) draw();
+      }
+    };
+    save.onclick = () => {
+      if (busy > 0) return;
       const text = s.querySelector('#f_text').value.trim();
-      if (!text && !photo) { s.querySelector('#f_text').focus(); return; }
+      if (!text && !media.length) { s.querySelector('#f_text').focus(); return; }
       const day = +segVal(s, '#f_day');
       closeSheet(); ui.day = day;
-      put(id || 'j_' + rid(), { ...e, t: 'jr', day, text, photo, who: e.who || me, ts: e.ts || Date.now() });
+      const data = { ...e, t: 'jr', day, text, media, who: e.who || me, ts: e.ts || Date.now() }; delete data.photo;
+      put(id || 'j_' + rid(), data);
       if (('#journal/' + day) !== location.hash) location.hash = 'journal/' + day;
     };
-    const d = s.querySelector('[data-x="del"]'); if (d) d.onclick = () => { closeSheet(); del(id, 'הרשומה נמחקה'); };
+    const d = s.querySelector('[data-x="del"]'); if (d) d.onclick = () => { closeSheet(); del(id, 'התיעוד נמחק'); };
   });
 }
 function shrink(file) {
   return new Promise((resolve, reject) => {
     const url = URL.createObjectURL(file); const img = new Image();
     img.onload = () => {
-      let max = 1280, q = 0.72, out;
       const c = document.createElement('canvas');
-      for (let i = 0; i < 6; i++) {
-        const k = Math.min(1, max / Math.max(img.width, img.height));
-        c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
-        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-        out = c.toDataURL('image/jpeg', q);
-        if (out.length < 300000) break;
-        max = Math.round(max * 0.8); q = Math.max(0.5, q - 0.06);
-      }
-      URL.revokeObjectURL(url); resolve(out);
+      const k = Math.min(1, 1600 / Math.max(img.width, img.height));
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      c.toBlob(b => b ? resolve(b) : reject(new Error('blob')), 'image/jpeg', 0.8);
     };
     img.onerror = reject; img.src = url;
   });
@@ -606,16 +670,17 @@ function shrink(file) {
 /* ---------- סיכום ---------- */
 const QS = [['best', 'הרגע הכי טוב שלי'], ['funny', 'הכי מצחיק שהיה'], ['again', 'מה נעשה שוב בפעם הבאה']];
 function summaryView() {
-  const js = all('jr'); const photos = js.filter(e => e.photo).sort((a, b) => a.day - b.day || a.ts - b.ts);
+  const js = all('jr'); const allMedia = js.slice().sort((a, b) => a.day - b.day || a.ts - b.ts).flatMap(e => mediaOf(e).map(m => ({ ...m, day: e.day }))); const photos = allMedia.filter(m => m.type !== 'video'), videos = allMedia.filter(m => m.type === 'video');
   const sums = all('sum'); const writers = new Set(js.map(e => e.who)).size;
   const info = get('summary') || {};
   return hero('סיכום הטיול 🏆', 'בורוביץ 2027 · רוזנטל ושוורץ') + `
   <main class="wrap pull">
-    <section class="card"><div class="stats"><div class="stat"><div class="v">5</div><div class="k">ימים</div></div><div class="stat"><div class="v">${js.length}</div><div class="k">רשומות ביומן</div></div><div class="stat"><div class="v">${photos.length}</div><div class="k">תמונות</div></div></div>
+    <section class="card"><div class="stats" style="grid-template-columns:repeat(4,1fr)"><div class="stat"><div class="v">5</div><div class="k">ימים</div></div><div class="stat"><div class="v">${js.length}</div><div class="k">רשומות ביומן</div></div><div class="stat"><div class="v">${photos.length}</div><div class="k">תמונות</div></div><div class="stat"><div class="v">${videos.length}</div><div class="k">סרטונים</div></div></div>
       <p class="muted small" style="margin:12px 0 0">${writers ? writers + ' מתוך 13 כתבו ביומן' : 'עוד אף אחד לא כתב ביומן'}</p></section>
     <div class="sec-title"><h2>הסיכום שלנו</h2><button class="link" data-act="editSummary">${info.text ? 'עריכה' : '+ לכתוב'}</button></div>
     <section class="card">${info.text ? `<div style="white-space:pre-wrap;line-height:1.55">${esc(info.text)}</div>` : `<div class="muted">סיכום משותף של כל הטיול. כל אחד יכול לכתוב ולערוך.</div>`}</section>
-    ${photos.length ? `<div class="sec-title"><h2>התמונות</h2></div><section class="gallery">${photos.map(e => `<a href="#journal/${e.day}"><img src="${/^data:image\/(jpeg|png|webp);base64,/.test(e.photo) ? e.photo : ''}" alt="" loading="lazy"></a>`).join('')}</section>` : ''}
+    ${photos.length ? `<div class="sec-title"><h2>התמונות</h2></div><section class="gallery">${photos.map(m => `<a href="#journal/${m.day}">${mediaHtml([m], '')}</a>`).join('')}</section>` : ''}
+    ${videos.length ? `<div class="sec-title"><h2>הסרטונים</h2></div><section class="vids">${mediaHtml(videos, '')}</section>` : ''}
     <div class="sec-title"><h2>כל אחד מספר</h2><button class="link" data-act="mySum">${get('sum_' + me) ? 'לערוך את שלי' : '+ להוסיף את שלי'}</button></div>
     ${sums.length ? sums.map(s => { const p = personById(s.who); if (!p) return ''; return `<section class="card"><div style="display:flex;align-items:center;gap:10px;margin-bottom:6px">${avatar(p)}<h3>${esc(p.label)}</h3></div>${QS.filter(([k]) => s[k]).map(([k, l]) => `<div class="q"><div class="k">${l}</div><div>${esc(s[k])}</div></div>`).join('')}</section>`; }).join('') : `<section class="list"><div class="empty">כל אחד יכול לענות על שלוש שאלות קצרות על הטיול</div></section>`}
     <div class="sec-title"><h2>יום אחרי יום</h2></div>
@@ -641,7 +706,7 @@ function shareSummary() {
   let txt = '⛷️ סיכום טיול הסקי בבורוביץ 17–21.1.2027\nרוזנטל ושוורץ · 13 נוסעים\n\n';
   if (info.text) txt += info.text + '\n\n';
   all('sum').forEach(s => { const p = personById(s.who); if (!p) return; txt += '• ' + p.label + ': ' + (s.best || s.funny || s.again) + '\n'; });
-  txt += '\n📸 ' + js.filter(e => e.photo).length + ' תמונות ו-' + js.length + ' רשומות ביומן\n' + location.origin + location.pathname + '?k=' + TRIP_KEY + '#summary';
+  const am = js.flatMap(mediaOf); txt += '\n📸 ' + am.filter(m => m.type !== 'video').length + ' תמונות, ' + am.filter(m => m.type === 'video').length + ' סרטונים ו-' + js.length + ' רשומות ביומן\n' + location.origin + location.pathname + '?k=' + TRIP_KEY + '#summary';
   open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank');
 }
 
@@ -762,19 +827,33 @@ function bind() {
 }
 
 /* ---------- מזג אוויר (Open-Meteo, חינם) ---------- */
-let wxCache = null;
+let wxCache = null, wxAt = 0;
 const WX = c => c === 0 ? '☀️' : c <= 2 ? '🌤️' : c === 3 ? '☁️' : c <= 48 ? '🌫️' : c <= 67 ? '🌧️' : c <= 77 ? '🌨️' : c <= 82 ? '🌦️' : c <= 86 ? '❄️' : '⛈️';
+const WXURL = (elev, q) => `https://api.open-meteo.com/v1/forecast?latitude=${TRIP.lat}&longitude=${TRIP.lon}&elevation=${elev}&timezone=Europe%2FSofia&${q}`;
 async function loadWeather() {
-  const el = document.getElementById('weather');
   try {
-    if (!wxCache) {
-      const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${TRIP.lat}&longitude=${TRIP.lon}&elevation=1350&daily=weather_code,temperature_2m_max,temperature_2m_min,snowfall_sum&timezone=Europe%2FSofia&forecast_days=7`);
-      wxCache = await r.json();
+    if (!wxCache || Date.now() - wxAt > 15 * 60000) {
+      const cur = 'current=temperature_2m,snow_depth,weather_code';
+      const [f, low, high] = await Promise.all([
+        fetch(WXURL(1350, 'daily=weather_code,temperature_2m_max,temperature_2m_min,snowfall_sum&forecast_days=7')).then(r => r.json()),
+        fetch(WXURL(1350, cur)).then(r => r.json()),
+        fetch(WXURL(2500, cur)).then(r => r.json())
+      ]);
+      wxCache = { f, low: low.current, high: high.current }; wxAt = Date.now();
     }
-    const d = wxCache.daily; const box = document.getElementById('weather'); if (!box) return;
+    const snow = document.getElementById('snow');
+    if (snow) {
+      const cm = v => Math.round((+v || 0) * 100);
+      const box = (title, c) => `<div class="snowbox"><div class="k">${title}</div><div class="v">${cm(c.snow_depth)}<small> ס״מ</small></div><div class="small">${WX(c.weather_code)} ${Math.round(c.temperature_2m)}°</div></div>`;
+      const t = new Date(wxCache.low.time);
+      snow.innerHTML = `<div class="snowrow">${box('❄ בכפר · 1,350 מ׳', wxCache.low)}${box('🏔️ למעלה · 2,500 מ׳', wxCache.high)}</div>
+        <div class="muted small" style="margin:8px 2px 14px">עכשיו, נכון ל-${String(t.getHours()).padStart(2, '0')}:${String(t.getMinutes()).padStart(2, '0')} שעון בולגריה (כמו בישראל). הערכה של מודל מזג אוויר, לא מדידה של האתר.</div>`;
+    }
+    const d = wxCache.f.daily; const box = document.getElementById('weather'); if (!box) return;
     box.innerHTML = d.time.map((t, i) => `<div class="wday"><div class="d">${i === 0 ? 'היום' : weekday(t)}</div><div class="e">${WX(d.weather_code[i])}</div><div class="t">${Math.round(d.temperature_2m_max[i])}° / ${Math.round(d.temperature_2m_min[i])}°</div><div class="s">${d.snowfall_sum[i] >= 0.5 ? '❄ ' + Math.round(d.snowfall_sum[i]) + ' ס״מ' : ''}</div></div>`).join('');
-  } catch (e) { if (el) el.innerHTML = '<span class="muted">התחזית לא זמינה כרגע</span>'; }
+  } catch (e) { const el = document.getElementById('weather'); if (el) el.innerHTML = '<span class="muted">התחזית לא זמינה כרגע</span>'; }
 }
+setInterval(() => { if (document.getElementById('snow') && document.visibilityState === 'visible') loadWeather(); }, 15 * 60000);
 
 render();
 pull();
