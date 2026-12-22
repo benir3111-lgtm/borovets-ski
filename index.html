@@ -179,6 +179,10 @@ nav.tabs button.on{color:var(--accent)}
 .cbtns a{display:inline-flex;align-items:center;gap:4px;padding:7px 11px;border-radius:99px;background:var(--ice);color:var(--navy);font-size:13px;font-weight:700}
 .cbtns a:active{background:var(--line)}
 .srcs{font-size:13px;line-height:1.9}
+.rc-row{display:flex;gap:10px;align-items:center}
+.rc-img{width:64px;height:84px;object-fit:cover;border-radius:10px;border:2px solid var(--line);flex:none}
+.rc-st{margin-top:8px;font-weight:700}.rc-st.ok{color:var(--ok)}.rc-st.warn{color:#b45309}.rc-st.busy{color:var(--blue)}
+.rc-link{font-size:20px;text-decoration:none;flex:none}
 .exp-tot{border-top:5px solid var(--cc)}
 .exp-big{font-size:44px;font-weight:900;color:var(--cc);line-height:1.1;margin:4px 0}
 .exp-sub{display:flex;gap:14px;font-weight:700;margin-bottom:6px}
@@ -969,6 +973,7 @@ function expView() {
       <div class="muted small" style="font-weight:700">סך הכל ל${esc(h.name)}</div>
       <div class="exp-big">${totalIls != null ? '₪' + Math.round(totalIls).toLocaleString('he-IL') : money(ils, 'ILS')}</div>
       <div class="exp-sub"><span>${money(eur, 'EUR')} ביורו</span><span>${money(ils, 'ILS')} בשקלים</span></div>
+      <button class="btn block" data-act="scanExp" style="margin:10px 0 8px">📸 לצלם קבלה ולהוסיף הוצאה</button>
       <div class="muted small">${eurIls ? 'היורו מחושב לפי שער של היום: ₪' + eurIls.toFixed(2) + ' ליורו' : 'השער של היורו נטען…'} · ${xs.length} הוצאות</div>
     </section>
     ${byCat.length ? `<div class="sec-title"><h2>לפי סוג</h2></div><section class="card">${byCat.map(x => `<div class="catbar"><div class="catbar-h"><span>${x.i} ${esc(x.c)}</span><b>₪${Math.round(x.v).toLocaleString('he-IL')}</b></div><div class="bar"><i style="width:${Math.max(4, x.v / maxCat * 100)}%;background:${x.col}"></i></div></div>`).join('')}</section>` : ''}
@@ -978,14 +983,52 @@ function expView() {
 }
 function expRow(x) {
   const [c, i, col] = expCat(x.cat); const p = personById(x.by);
-  return `<div class="row"><span class="av" style="background:${col}">${i}</span><div class="main"><div class="t">${esc(x.text || c)}</div><div class="sub"><span>${esc(c)}</span>${p ? `<span>· ${esc(p.name)} שילם/ה</span>` : ''}</div></div><b style="white-space:nowrap">${money(+x.amount || 0, x.cur)}</b><button class="more" data-act="editExp" data-id="${x.id}" aria-label="עריכה">⋯</button></div>`;
+  return `<div class="row"><span class="av" style="background:${col}">${i}</span><div class="main"><div class="t">${esc(x.text || c)}</div><div class="sub"><span>${esc(c)}</span>${p ? `<span>· ${esc(p.name)} שילם/ה</span>` : ''}</div></div>${x.receipt ? `<a class="rc-link" href="${esc(x.receipt)}" target="_blank" rel="noopener" aria-label="קבלה">🧾</a>` : ''}<b style="white-space:nowrap">${money(+x.amount || 0, x.cur)}</b><button class="more" data-act="editExp" data-id="${x.id}" aria-label="עריכה">⋯</button></div>`;
 }
-function expSheet(id) {
+/* ---------- קבלות: צילום וקריאה אוטומטית (Tesseract, חינם, בתוך הטלפון) ---------- */
+let tessP = null;
+function loadTess() {
+  if (!tessP) tessP = new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js'; sc.onload = () => res(window.Tesseract); sc.onerror = () => { tessP = null; sc.remove(); rej(new Error('load')); }; document.head.appendChild(sc); });
+  return tessP;
+}
+async function readReceipt(blob, onProg) {
+  onProg && onProg('load', 0);
+  const T = await loadTess();
+  const w = await T.createWorker(['bul', 'eng', 'heb'], 1, { logger: m => { if (!onProg) return; if (m.status === 'recognizing text') onProg('read', m.progress || 0); else onProg('load', m.progress || 0); } });
+  try { const { data } = await w.recognize(blob); return data.text || ''; } finally { w.terminate(); }
+}
+function parseReceipt(text) {
+  const lines = text.split(/\r?\n/).map(l => l.replace(/\s+/g, ' ').trim()).filter(Boolean);
+  const nums = s => { const out = []; const re = /(\d{1,3}(?:[ .,]\d{3})+|\d+)\s?[.,]\s?(\d{2})(?!\d)/g; let m; while ((m = re.exec(s))) out.push(parseFloat(m[1].replace(/\D/g, '') + '.' + m[2])); return out.filter(n => n > 0 && n < 20000); };
+  const KEY = /(обща сума|общо|за плащане|сума|в брой|total|итого|to pay|amount|סה["״']?כ|סך הכל|לתשלום|סכום)/i;
+  let cands = [];
+  lines.forEach((l, i) => { if (KEY.test(l)) { const n = nums(l); cands = cands.concat(n.length ? n : (lines[i + 1] ? nums(lines[i + 1]) : [])); } });
+  if (!cands.length) cands = nums(text);
+  let amount = cands.length ? Math.max(...cands) : null;
+  const all = text.toLowerCase();
+  let cur = /₪|ש["״]?ח|\bils\b|\bnis\b/.test(all) ? 'ILS' : 'EUR', bgn = false;
+  if (cur === 'EUR' && amount && /лв|bgn/.test(all) && !/€|eur|евро/.test(all)) { amount = amount / 1.95583; bgn = true; }
+  if (amount) amount = Math.round(amount * 100) / 100;
+  let date = null; const dm = text.match(/\b(\d{1,2})[./-](\d{1,2})[./-](20\d{2}|\d{2})\b/); const im = text.match(/\b(20\d{2})-(\d{2})-(\d{2})\b/);
+  if (im) date = `${im[1]}-${im[2]}-${im[3]}`;
+  else if (dm) { const d = +dm[1], mo = +dm[2], y = dm[3].length === 2 ? 2000 + +dm[3] : +dm[3]; if (d >= 1 && d <= 31 && mo >= 1 && mo <= 12 && y >= 2025 && y <= 2030) date = `${y}-${String(mo).padStart(2, '0')}-${String(d).padStart(2, '0')}`; }
+  const SKIP = /(фискален|бон|касов|еик|ддс|ддс|булстат|receipt|invoice|tax|vat|קבלה|חשבונית|מע["״]?מ|ע\.?מ|тел|tel|www|http|адрес|ул\.)/i;
+  const merchant = lines.slice(0, 6).find(l => { const letters = (l.match(/[A-Za-zА-Яа-яЁё\u0590-\u05FF]/g) || []).length; return letters >= 3 && letters / l.length > 0.55 && l.length <= 40 && !SKIP.test(l); }) || '';
+  const CATS = [[/(ресторант|механа|кафе|бар\b|пица|pizza|restaurant|cafe|coffee|bistro|grill|food|מסעדה|קפה)/i, 'אוכל ומסעדות'], [/(лифт|гондол|lift|ski ?pass|skipass|карта за)/i, 'סקי־פס'], [/(наем|rent|rental|ски|ski|snowboard|сноуборд|оборудване)/i, 'השכרת ציוד'], [/(училище|school|урок|lesson|instructor|инструктор)/i, 'שיעורי סקי'], [/(такси|taxi|transfer|трансфер|bus|автобус)/i, 'הסעות'], [/(хотел|hotel|apartment|апартамент|resort)/i, 'לינה'], [/(супермаркет|магазин|market|billa|lidl|kaufland|фантастико|shop|store)/i, 'קניות']];
+  const c = CATS.find(([re]) => re.test(text)); 
+  return { amount, cur, date, merchant: merchant.slice(0, 40), cat: c ? c[1] : null, bgn };
+}
+function segSet(s, sel, v) { s.querySelectorAll(sel + ' button').forEach(b => b.classList.toggle('on', b.dataset.v === v)); }
+
+function expSheet(id, scan) {
   const x = id ? get(id) : { amount: '', cur: 'EUR', cat: 'אוכל ומסעדות', text: '', by: me, hh: myHH(), date: todayStr() };
   if (x.hh !== myHH()) return;
   const fam = hhById(x.hh);
   sheet(`<h2>${id ? 'עריכת הוצאה' : 'הוצאה חדשה'}</h2>
     <div class="muted small" style="margin:-8px 0 12px;font-weight:700;color:${fam.color}">${esc(fam.name)}</div>
+    <div class="field rc"><label>🧾 קבלה · מצלמים והאפליקציה ממלאת לבד</label>
+      <div class="rc-row">${x.receipt ? `<a href="${esc(x.receipt)}" target="_blank" rel="noopener"><img class="rc-img" src="${esc(x.receipt)}" alt="קבלה"></a>` : ''}<div class="cam" style="flex:1"><label class="btn">📸 לצלם קבלה<input class="rc_in" type="file" accept="image/*" capture="environment" hidden></label><label class="btn sec">🖼️ מהגלריה<input class="rc_in" type="file" accept="image/*" hidden></label></div></div>
+      <div class="rc-st muted small"></div></div>
     <div class="field"><label>כמה?</label><div style="display:flex;gap:8px"><input id="x_amount" type="number" inputmode="decimal" min="0" step="0.01" value="${esc(x.amount)}" placeholder="0" style="flex:1;font-size:22px;font-weight:800"><div class="seg" id="x_cur"><button type="button" class="${x.cur === 'EUR' ? 'on' : ''}" data-v="EUR">€ יורו</button><button type="button" class="${x.cur === 'ILS' ? 'on' : ''}" data-v="ILS">₪ שקל</button></div></div></div>
     <div class="field"><label>על מה?</label><div class="seg" id="x_cat">${EXP_CATS.map(([c, i]) => `<button type="button" class="${c === x.cat ? 'on' : ''}" data-v="${esc(c)}">${i} ${esc(c)}</button>`).join('')}</div></div>
     <div class="field"><label>פירוט (לא חובה)</label><input id="x_text" value="${esc(x.text)}" placeholder="למשל: ארוחת ערב במסעדה"></div>
@@ -993,14 +1036,39 @@ function expSheet(id) {
     <div class="field"><label>תאריך</label><input id="x_date" type="date" value="${esc(x.date)}"></div>
     <div class="acts">${id ? `<button class="btn sec" data-x="del">מחיקה</button>` : ''}<button class="btn" data-x="save">שמירה</button></div>`, (s) => {
     segBind(s, '#x_cur'); segBind(s, '#x_cat');
-    s.querySelector('[data-x="save"]').onclick = () => {
+    let rcUp = null, rcUrl = x.receipt || '', reading = false;
+    const st = s.querySelector('.rc-st');
+    s.querySelectorAll('.rc_in').forEach(inp => inp.onchange = async () => {
+      const f = inp.files[0]; inp.value = ''; if (!f || reading) return;
+      let blob; try { blob = await shrink(f); } catch (e) { st.textContent = 'לא הצלחתי לפתוח את התמונה'; return; }
+      const row = s.querySelector('.rc-row'); let im = row.querySelector('.rc-img');
+      if (!im) { im = document.createElement('img'); im.className = 'rc-img'; im.alt = 'קבלה'; row.prepend(im); }
+      im.src = URL.createObjectURL(blob);
+      if (!DEMO) rcUp = uploadFile(blob, 'jpg', 'image/jpeg').then(u => { rcUrl = u; }).catch(() => { rcUp = null; st.textContent = '⚠️ הקבלה לא נשמרה בענן, אבל אפשר לשמור את ההוצאה'; });
+      reading = true; st.className = 'rc-st small busy';
+      try {
+        const text = await readReceipt(blob, (ph, p) => { st.textContent = ph === 'load' ? '⏳ מכין את קורא הקבלות (בפעם הראשונה זה לוקח קצת)…' : '🔎 קורא את הקבלה… ' + Math.round(p * 100) + '%'; });
+        const r = parseReceipt(text); const got = [];
+        if (r.amount) { s.querySelector('#x_amount').value = r.amount; segSet(s, '#x_cur', r.cur); got.push('סכום'); }
+        if (r.date) { s.querySelector('#x_date').value = r.date; got.push('תאריך'); }
+        if (r.merchant && !s.querySelector('#x_text').value.trim()) { s.querySelector('#x_text').value = r.merchant; got.push('שם העסק'); }
+        if (r.cat) { segSet(s, '#x_cat', r.cat); got.push('סוג ההוצאה'); }
+        st.className = 'rc-st small ' + (got.length ? 'ok' : 'warn');
+        st.textContent = got.length ? '✓ מילאתי: ' + got.join(', ') + (r.bgn ? ' (הומר מלבה ליורו)' : '') + '. כדאי לבדוק שהכל נכון.' : 'לא הצלחתי לקרוא פרטים מהקבלה. אפשר למלא ידנית, והקבלה תישמר.';
+      } catch (e) { st.className = 'rc-st small warn'; st.textContent = 'קורא הקבלות צריך אינטרנט. אפשר למלא ידנית, והקבלה תישמר.'; }
+      reading = false;
+    });
+    if (scan) s.querySelector('.rc_in').click();
+    s.querySelector('[data-x="save"]').onclick = async (ev) => {
       const amount = parseFloat(s.querySelector('#x_amount').value);
       if (!(amount > 0)) { s.querySelector('#x_amount').focus(); return; }
+      if (rcUp) { ev.target.disabled = true; ev.target.textContent = 'שומר את הקבלה…'; await rcUp; }
       const d = { ...x, t: 'exp', hh: fam.id, amount: Math.round(amount * 100) / 100, cur: segVal(s, '#x_cur'), cat: segVal(s, '#x_cat'), text: s.querySelector('#x_text').value.trim(), by: s.querySelector('#x_by').value, date: s.querySelector('#x_date').value, ts: x.ts || Date.now() };
+      if (rcUrl) d.receipt = rcUrl;
       closeSheet(); put(id || 'x_' + rid(), d);
     };
     const del2 = s.querySelector('[data-x="del"]'); if (del2) del2.onclick = () => { closeSheet(); del(id, 'ההוצאה נמחקה'); };
-    if (!id) setTimeout(() => s.querySelector('#x_amount').focus(), 250);
+    if (!id && !scan) setTimeout(() => s.querySelector('#x_amount').focus(), 250);
   });
 }
 
@@ -1159,7 +1227,7 @@ function toast(msg, undo) {
 
 function bind() {
   const A = {
-    who: whoSheet, flights: infoSheet, addGear: () => gearSheet(), addRem: () => remSheet(), addEntry: () => entrySheet(), addExp: () => expSheet(), addCh: () => chSheet(), addQ: () => qSheet(), toggleQM: () => { ui.qm = !ui.qm; render(); }, restoreQ: () => { QUIZ.forEach((x, i) => { const o = get('qqb_' + i); if (o && o.hidden) put('qqb_' + i, o, true, true); }); render(); flush(); toast('השאלות חזרו'); },
+    who: whoSheet, flights: infoSheet, addGear: () => gearSheet(), addRem: () => remSheet(), addEntry: () => entrySheet(), addExp: () => expSheet(), scanExp: () => expSheet(null, true), addCh: () => chSheet(), addQ: () => qSheet(), toggleQM: () => { ui.qm = !ui.qm; render(); }, restoreQ: () => { QUIZ.forEach((x, i) => { const o = get('qqb_' + i); if (o && o.hidden) put('qqb_' + i, o, true, true); }); render(); flush(); toast('השאלות חזרו'); },
     editSummary: summaryTextSheet, mySum: mySumSheet, shareSum: shareSummary,
     toggleDone: () => { ui.remShowDone = !ui.remShowDone; render(); }
   };
