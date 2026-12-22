@@ -441,7 +441,7 @@ function homeView() {
   const pct = myItems.length ? Math.round(myDone / myItems.length * 100) : 0;
   const rems = all('rem').filter(r => !r.done).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 3);
 
-  return hero('סקי ב<span>בורוביץ</span> ⛷️', 'רוזנטל ושוורץ · 13 נוסעים, 2 משפחות') + `
+  return hero('סקי ב<span>בורוביץ</span> ⛷️', 'רוזנטל ושוורץ · ' + PEOPLE.length + ' נוסעים, 2 משפחות') + `
   <main class="wrap pull">
     <section class="card">${countCard}</section>
     <section class="card">
@@ -687,7 +687,7 @@ function summaryView() {
   return hero('סיכום הטיול 🏆', 'בורוביץ 2027 · רוזנטל ושוורץ') + `
   <main class="wrap pull">
     <section class="card"><div class="stats" style="grid-template-columns:repeat(4,1fr)"><div class="stat"><div class="v">5</div><div class="k">ימים</div></div><div class="stat"><div class="v">${js.length}</div><div class="k">רשומות ביומן</div></div><div class="stat"><div class="v">${photos.length}</div><div class="k">תמונות</div></div><div class="stat"><div class="v">${videos.length}</div><div class="k">סרטונים</div></div></div>
-      <p class="muted small" style="margin:12px 0 0">${writers ? writers + ' מתוך 13 כתבו ביומן' : 'עוד אף אחד לא כתב ביומן'}</p></section>
+      <p class="muted small" style="margin:12px 0 0">${writers ? writers + ' מתוך ' + PEOPLE.length + ' כתבו ביומן' : 'עוד אף אחד לא כתב ביומן'}</p></section>
     <div class="sec-title"><h2>הסיכום שלנו</h2><button class="link" data-act="editSummary">${info.text ? 'עריכה' : '+ לכתוב'}</button></div>
     <section class="card">${info.text ? `<div style="white-space:pre-wrap;line-height:1.55">${esc(info.text)}</div>` : `<div class="muted">סיכום משותף של כל הטיול. כל אחד יכול לכתוב ולערוך.</div>`}</section>
     ${photos.length ? `<div class="sec-title"><h2>התמונות</h2></div><section class="gallery">${photos.map(m => `<a href="#journal/${m.day}">${mediaHtml([m], '')}</a>`).join('')}</section>` : ''}
@@ -714,7 +714,7 @@ function summaryTextSheet() {
 }
 function shareSummary() {
   const js = all('jr'); const info = get('summary') || {};
-  let txt = '⛷️ סיכום טיול הסקי בבורוביץ 17–21.1.2027\nרוזנטל ושוורץ · 13 נוסעים\n\n';
+  let txt = '⛷️ סיכום טיול הסקי בבורוביץ 17–21.1.2027\nרוזנטל ושוורץ · ' + PEOPLE.length + ' נוסעים\n\n';
   if (info.text) txt += info.text + '\n\n';
   all('sum').forEach(s => { const p = personById(s.who); if (!p) return; txt += '• ' + p.label + ': ' + (s.best || s.funny || s.again) + '\n'; });
   const am = js.flatMap(mediaOf); txt += '\n📸 ' + am.filter(m => m.type !== 'video').length + ' תמונות, ' + am.filter(m => m.type === 'video').length + ' סרטונים ו-' + js.length + ' רשומות ביומן\n' + location.origin + location.pathname + '?k=' + TRIP_KEY + '#summary';
