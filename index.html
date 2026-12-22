@@ -179,6 +179,7 @@ nav.tabs button.on{color:var(--accent)}
 .cbtns a{display:inline-flex;align-items:center;gap:4px;padding:7px 11px;border-radius:99px;background:var(--ice);color:var(--navy);font-size:13px;font-weight:700}
 .cbtns a:active{background:var(--line)}
 .srcs{font-size:13px;line-height:1.9}
+.stay{margin-top:12px;padding:12px;border-radius:14px;background:var(--ice)}.stay-h{display:flex;gap:10px;align-items:flex-start}.stay-h>span{font-size:22px}
 .rc-row{display:flex;gap:10px;align-items:center}
 .rc-img{width:64px;height:84px;object-fit:cover;border-radius:10px;border:2px solid var(--line);flex:none}
 .rc-st{margin-top:8px;font-weight:700}.rc-st.ok{color:var(--ok)}.rc-st.warn{color:#b45309}.rc-st.busy{color:var(--blue)}
@@ -536,7 +537,7 @@ function homeView() {
         <button class="flight out" data-act="flights" style="text-align:right"><div class="k">הלוך · ${weekday(TRIP.out)}</div><div class="v">17.1</div><div class="air">✈ אל על</div><div class="det">${esc([info.outNo, info.outTime].filter(Boolean).join(' · ') || 'הוסיפו מספר טיסה ושעה')}</div></button>
         <button class="flight back" data-act="flights" style="text-align:right"><div class="k">חזור · ${weekday(TRIP.back)}</div><div class="v">21.1</div><div class="air">✈ ישראייר</div><div class="det">${esc([info.backNo, info.backTime].filter(Boolean).join(' · ') || 'הוסיפו מספר טיסה ושעה')}</div></button>
       </div>
-      ${info.hotel ? `<p style="margin:12px 2px 0"><b>🏨 לינה:</b> ${esc(info.hotel)}</p>` : `<button class="link" data-act="flights" style="margin-top:12px">+ להוסיף פרטי מלון</button>`}
+      ${info.hotel ? `<div class="stay"><div class="stay-h"><span>🏨</span><div><b>${esc(info.hotel)}</b>${info.hotelConf ? `<div class="muted small">אישור הזמנה: <bdi dir="ltr">${esc(info.hotelConf)}</bdi></div>` : ''}</div></div>${info.hotelNote ? `<p class="small" style="margin:8px 0 0">🔑 ${esc(info.hotelNote)}</p>` : ''}${info.hotelPhone ? `<div class="cbtns"><a href="tel:${esc(info.hotelPhone.replace(/[^+\d]/g, ''))}">📞 למארחים</a><a target="_blank" rel="noopener" href="https://wa.me/${esc(info.hotelPhone.replace(/\D/g, ''))}">💬 וואטסאפ</a></div>` : ''}</div>` : `<button class="link" data-act="flights" style="margin-top:12px">+ להוסיף פרטי מלון</button>`}
     </section>
 
     <div class="sec-title"><h2>הציוד של ${esc(hhById(mh).name)}</h2><a class="link" href="#gear">לרשימה</a></div>
@@ -1157,7 +1158,7 @@ function infoView() {
 function infoDetails() {
   const i = get('info') || {};
   const row = (k, v) => v ? `<div class="q"><div class="k">${k}</div><div style="white-space:pre-wrap">${esc(v)}</div></div>` : '';
-  const html = row('הלוך – אל על', [i.outNo, i.outTime].filter(Boolean).join(' · ')) + row('חזור – ישראייר', [i.backNo, i.backTime].filter(Boolean).join(' · ')) + row('מלון', i.hotel) + row('הערות', i.notes);
+  const html = row('הלוך – אל על', [i.outNo, i.outTime].filter(Boolean).join(' · ')) + row('חזור – ישראייר', [i.backNo, i.backTime].filter(Boolean).join(' · ')) + row('מלון', i.hotel) + row('טלפון המארחים', i.hotelPhone) + row('אישור הזמנה', i.hotelConf) + row('הגעה ומפתחות', i.hotelNote) + row('הערות', i.notes);
   return html || `<div class="muted">עוד לא הוזנו פרטים</div>`;
 }
 function infoSheet() {
@@ -1165,11 +1166,11 @@ function infoSheet() {
   const f = (id, l, v, ph) => `<div class="field"><label>${l}</label><input id="${id}" value="${esc(v || '')}" placeholder="${ph}"></div>`;
   sheet(`<h2>פרטי הטיול</h2>${f('i_outNo', 'הלוך – מספר טיסה של אל על', i.outNo, 'למשל LY 5xx')}${f('i_outTime', 'הלוך – שעת המראה', i.outTime, 'למשל 06:30')}
     ${f('i_backNo', 'חזור – מספר טיסה של ישראייר', i.backNo, 'למשל 6H xxx')}${f('i_backTime', 'חזור – שעת המראה', i.backTime, 'למשל 18:00')}
-    ${f('i_hotel', 'מלון / דירה', i.hotel, 'שם המקום')}
+    ${f('i_hotel', 'מלון / דירה', i.hotel, 'שם המקום')}${f('i_hotelPhone', 'טלפון המארחים', i.hotelPhone, '+359…')}${f('i_hotelConf', 'מספר אישור הזמנה (בלי קוד סודי)', i.hotelConf, 'מספר ההזמנה')}${f('i_hotelNote', 'הגעה ומפתחות', i.hotelNote, 'איפה אוספים מפתחות')}
     <div class="field"><label>הערות</label><textarea id="i_notes" placeholder="הסעה, טלפונים חשובים…">${esc(i.notes || '')}</textarea></div>
     <div class="acts"><button class="btn" data-x="save">שמירה</button></div>`, (s) => {
     s.querySelector('[data-x="save"]').onclick = () => {
-      const d = { t: 'info' }; ['outNo', 'outTime', 'backNo', 'backTime', 'hotel', 'notes'].forEach(k => d[k] = s.querySelector('#i_' + k).value.trim());
+      const d = { t: 'info' }; ['outNo', 'outTime', 'backNo', 'backTime', 'hotel', 'hotelPhone', 'hotelConf', 'hotelNote', 'notes'].forEach(k => d[k] = s.querySelector('#i_' + k).value.trim());
       closeSheet(); put('info', d);
     };
   });
