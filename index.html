@@ -153,6 +153,7 @@ nav.tabs button.on{color:var(--accent)}
 .media{display:grid;gap:3px}.media.multi{grid-template-columns:1fr 1fr}
 .media .mi{display:block;width:100%;max-height:520px;object-fit:cover;background:#000}
 img.mi{cursor:zoom-in}
+.vid{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);color:inherit;text-decoration:none}.vid:last-of-type{border-bottom:0}.vid img{width:112px;aspect-ratio:16/9;object-fit:cover;border-radius:10px;flex:none;background:#000}.vid b{display:block;line-height:1.3}
 .lbox{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.92);display:grid;place-items:center;padding:12px}.lbox img{max-width:100%;max-height:100%;object-fit:contain}.lbox b{position:absolute;top:calc(10px + env(safe-area-inset-top));left:14px;color:#fff;font-size:28px;line-height:1}
 .media.multi .mi{aspect-ratio:1;height:100%}
 .cam{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -1145,11 +1146,25 @@ function infoView() {
     </div></section>
     <section class="card">${tips.map(([i, b, p]) => `<div class="tip"><span class="i">${i}</span><div><b>${b}</b><p>${p}</p></div></div>`).join('')}</section>
     ${recsHtml()}
+    ${skiVideosHtml()}
     <section class="card"><h3 style="margin-bottom:8px">הפרטים שלנו</h3><p class="muted small" style="margin:0 0 12px">טיסות, מלון והערות – כולם רואים</p>
       ${infoDetails()}<button class="btn sec block" data-act="flights" style="margin-top:12px">עריכת הפרטים</button></section>
     <a class="btn sec block" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Borovets+Bulgaria">🗺️ בורוביץ במפה</a>
     <p class="muted small" style="text-align:center;margin:16px 0 24px">מספרים בקירוב. מחירים ושעות פתיחה כדאי לבדוק לפני הנסיעה.</p>
   </main>`;
+}
+/* סרטוני לימוד סקי ביוטיוב (נבדקו שהם קיימים) */
+const SKI_VIDEOS = [
+  ['_yfFGDuJ2g0', '10 דברים ליום הראשון על סקי', 'Stomp It Tutorials · הכי מומלץ להתחיל ממנו'],
+  ['n-UBie4Ioqo', 'מה צריך לדעת לפני היום הראשון', 'REI · עם מדריכה מוסמכת'],
+  ['V7pGLlbQ8MI', 'איך עוצרים ופונים ב"פיצה"', 'SKI JAPAN · הבסיס לכל מתחיל'],
+  ['MMeJsyiiifM', 'מתחיל לומד לפנות ביום אחד', 'Stomp It Tutorials · רואים התקדמות אמיתית'],
+  ['mKNEyGY6PcY', 'שיעור ראשון: ציוד ותנועה', 'Deb Armstrong · אלופה אולימפית']
+];
+function skiVideosHtml() {
+  return `<section class="card"><h3 style="margin-bottom:4px">🎬 ללמוד סקי לפני הנסיעה</h3><p class="muted small" style="margin:0 0 10px">סרטונים קצרים ביוטיוב. הם באנגלית, אבל רואים בדיוק מה עושים. אפשר להפעיל כתוביות.</p>
+    ${SKI_VIDEOS.map(([id, t, d]) => `<a class="vid" target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=${id}"><img src="https://i.ytimg.com/vi/${id}/mqdefault.jpg" alt="" loading="lazy"><div><b>${t}</b><div class="muted small">${d}</div></div></a>`).join('')}
+    <a class="btn sec block" style="margin-top:10px" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=${encodeURIComponent('סקי למתחילים')}">🔎 לחפש סרטונים בעברית ביוטיוב</a></section>`;
 }
 function infoDetails() {
   const i = get('info') || {};
