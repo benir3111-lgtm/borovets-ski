@@ -639,7 +639,6 @@ function homeView() {
         <button class="flight out" data-act="flights" style="text-align:right"><div class="k">הלוך · ${weekday(TRIP.out)}</div><div class="v">17.1</div><div class="air">✈ אל על</div><div class="det">${esc([info.outNo, info.outTime].filter(Boolean).join(' · ') || 'הוסיפו מספר טיסה ושעה')}</div></button>
         <button class="flight back" data-act="flights" style="text-align:right"><div class="k">חזור · ${weekday(TRIP.back)}</div><div class="v">21.1</div><div class="air">✈ ישראייר</div><div class="det">${esc([info.backNo, info.backTime].filter(Boolean).join(' · ') || 'הוסיפו מספר טיסה ושעה')}</div></button>
       </div>
-      ${info.hotel ? `<div class="stay"><div class="stay-h"><span>🏨</span><div><b>${esc(info.hotel)}</b>${info.hotelConf ? `<div class="muted small">אישור הזמנה: <bdi dir="ltr">${esc(info.hotelConf)}</bdi></div>` : ''}</div></div>${info.hotelNote ? `<p class="small" style="margin:8px 0 0">🔑 ${esc(info.hotelNote)}</p>` : ''}<div class="cbtns"><a target="_blank" rel="noopener" href="https://waze.com/ul?q=${encodeURIComponent(info.hotelAddr || info.hotel + ' Borovets')}&navigate=yes">🚗 Waze</a>${info.hotelPhone ? `<a href="tel:${esc(info.hotelPhone.replace(/[^+\d]/g, ''))}">📞 למארחים</a><a target="_blank" rel="noopener" href="https://wa.me/${esc(info.hotelPhone.replace(/\D/g, ''))}">💬 וואטסאפ</a>` : ''}</div></div>` : `<button class="link" data-act="flights" style="margin-top:12px">+ להוסיף פרטי מלון</button>`}
     </section>
 
     <div class="sec-title"><h2>הציוד של ${esc(hhById(mh).name)}</h2><a class="link" href="#gear">לרשימה</a></div>
@@ -649,6 +648,9 @@ function homeView() {
 
     <div class="sec-title"><h2>תזכורות קרובות</h2><a class="link" href="#rem">לכל התזכורות</a></div>
     <section class="list">${rems.length ? rems.map(remRow).join('') : `<div class="empty">אין תזכורות פתוחות 🎉</div>`}</section>
+    <section class="card">
+      ${info.hotel ? `<div class="stay" style="margin:0"><div class="stay-h"><span>🏨</span><div><b>${esc(info.hotel)}</b>${info.hotelConf ? `<div class="muted small">אישור הזמנה: <bdi dir="ltr">${esc(info.hotelConf)}</bdi></div>` : ''}</div></div>${info.hotelNote ? `<p class="small" style="margin:8px 0 0">🔑 ${esc(info.hotelNote)}</p>` : ''}<div class="cbtns"><a target="_blank" rel="noopener" href="https://waze.com/ul?q=${encodeURIComponent(info.hotelAddr || info.hotel + ' Borovets')}&navigate=yes">🚗 Waze</a>${info.hotelPhone ? `<a href="tel:${esc(info.hotelPhone.replace(/[^+\d]/g, ''))}">📞 למארחים</a><a target="_blank" rel="noopener" href="https://wa.me/${esc(info.hotelPhone.replace(/\D/g, ''))}">💬 וואטסאפ</a>` : ''}</div></div>` : `<button class="link" data-act="flights" style="margin-top:12px">+ להוסיף פרטי מלון</button>`}
+    </section>
 
     <div class="sec-title"><h2>מי נוסע</h2></div>
     <section class="card people">${HH.map(h => famBlock(h, p => `<span class="pchip">${avatar(p)}${esc(p.name)}</span>`)).join('')}</section>
