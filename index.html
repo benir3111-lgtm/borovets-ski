@@ -120,6 +120,7 @@ h1,h2,h3{margin:0;line-height:1.15}
 .pill.soon{background:#e8f0ff;color:var(--blue)}
 .empty{padding:26px 16px;text-align:center;color:var(--muted)}
 
+.vrow{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid rgba(0,0,0,.06)}.vrow.sm .av{width:28px;height:28px;font-size:13px}
 .jnew{padding:14px}
 .jnew-h{display:flex;align-items:center;gap:8px;margin-bottom:10px;font-size:17px}
 .jnew textarea{width:100%;min-height:70px;resize:none;border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;font:inherit;font-size:16px;line-height:1.4;background:#fff}
@@ -374,6 +375,8 @@ const params = new URLSearchParams(location.search);
 if (params.get('k')) localStorage.setItem(LS.key, params.get('k'));
 const TRIP_KEY = localStorage.getItem(LS.key) || '';
 if (TRIP_KEY && params.get('k') !== TRIP_KEY) { params.set('k', TRIP_KEY); history.replaceState(null, '', location.pathname + '?' + params.toString() + location.hash); }
+if (params.get('admin')) { localStorage.setItem('bv_admin', params.get('admin')); params.delete('admin'); history.replaceState(null, '', location.pathname + '?' + params.toString() + location.hash); }
+const ADMIN = localStorage.getItem('bv_admin') || '';
 let me = localStorage.getItem(LS.me) || '';
 function myHH() { const p = personById(me); return p ? p.hh : ''; }
 
@@ -460,8 +463,48 @@ function del(id, what) {
   put(id, old, true);
   toast((what || 'נמחק'), () => put(id, old, false));
 }
+/* ---------- רישום כניסות (רק המנהל רואה) ---------- */
+function devName() {
+  const u = navigator.userAgent;
+  const d = /iPhone/.test(u) ? 'אייפון' : /iPad/.test(u) ? 'אייפד' : /Android/.test(u) ? 'אנדרואיד' : /Windows/.test(u) ? 'מחשב' : /Mac/.test(u) ? 'מק' : 'מכשיר אחר';
+  const app = (matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone;
+  return d + (app ? ' · מהאפליקציה' : ' · מהדפדפן');
+}
+function logVisit() {
+  if (DEMO || !TRIP_KEY) return;
+  const last = +localStorage.getItem('bv_lastVisit') || 0;
+  if (Date.now() - last < 20 * 60000) return; // כניסה אחת לכל 20 דקות
+  localStorage.setItem('bv_lastVisit', Date.now());
+  rpc('trip_visit', { p_key: TRIP_KEY, p_who: me || '', p_dev: devName() }).catch(() => localStorage.setItem('bv_lastVisit', last));
+}
+function visitsSheet() {
+  sheet(`<h2>👁️ כניסות לאפליקציה</h2><p class="muted small" style="margin:0 0 12px">רק אתה רואה את המסך הזה. כל פתיחה נרשמת פעם אחת בכל 20 דקות.</p><div id="v_body" class="muted">טוען…</div>`, async (s) => {
+    const body = s.querySelector('#v_body');
+    let rows;
+    try {
+      rows = DEMO ? [['h3p0', 'אייפון · מהאפליקציה', 5], ['h1p1', 'אנדרואיד · מהדפדפן', 40], ['h4p0', 'אייפון · מהאפליקציה', 300], ['', 'מחשב · מהדפדפן', 1500], ['h1p1', 'אנדרואיד · מהאפליקציה', 2900]].map(([who, dev, m]) => ({ who, dev, at: new Date(Date.now() - m * 60000).toISOString() }))
+        : await rpc('trip_visits_list', { p_key: TRIP_KEY, p_admin: ADMIN });
+    } catch (e) { body.textContent = 'אין חיבור כרגע. נסה שוב עוד רגע.'; return; }
+    if (!rows.length) { body.textContent = 'עוד אין כניסות רשומות.'; return; }
+    const nm = id => { const p = personById(id); return p ? p.label : 'עוד לא בחר שם'; };
+    const av = id => { const p = personById(id); return p ? avatar(p) : '<span class="av" style="background:#999">?</span>'; };
+    const when = ts => new Date(ts).toLocaleString('he-IL', { weekday: 'short', day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' });
+    const week = Date.now() - 7 * 864e5;
+    const per = new Map();
+    rows.forEach(r => { const k = r.who || ''; const c = per.get(k) || { last: r.at, n: 0 }; if (new Date(r.at) > week) c.n++; per.set(k, c); });
+    const seen = PEOPLE.map(p => p.id).concat(['']).filter(id => per.has(id));
+    const never = PEOPLE.filter(p => !per.has(p.id));
+    body.className = '';
+    body.innerHTML = `<h3 style="margin:0 0 8px">מי נכנס לאחרונה</h3>
+      ${seen.sort((a, b) => per.get(b).last.localeCompare(per.get(a).last)).map(id => `<div class="vrow">${av(id)}<div><b>${esc(nm(id))}</b><div class="muted small">${when(per.get(id).last)} · ${per.get(id).n} כניסות השבוע</div></div></div>`).join('')}
+      ${never.length ? `<p class="muted small" style="margin:10px 0 0">עוד לא נכנסו: ${never.map(p => esc(p.label)).join(', ')}</p>` : ''}
+      <h3 style="margin:18px 0 8px">כל הכניסות</h3>
+      ${rows.slice(0, 300).map(r => `<div class="vrow sm">${av(r.who)}<div><b>${esc(nm(r.who))}</b> <span class="muted small">· ${esc(r.dev || '')}</span><div class="muted small">${when(r.at)}</div></div></div>`).join('')}`;
+  });
+}
+
 setInterval(() => { if (document.visibilityState === 'visible') pull(); }, 12000);
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') pull(); });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { pull(); logVisit(); } });
 window.addEventListener('online', pull);
 
 /* ---------- ניווט ---------- */
@@ -1204,9 +1247,11 @@ function whoSheet() {
   sheet(`<h2>הגדרות</h2>
     <div class="field"><label>אני</label><select id="w_me">${HH.map(h => `<optgroup label="${esc(h.name)}">${PEOPLE.filter(p => p.hh === h.id).map(p => `<option value="${p.id}" ${p.id === me ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</optgroup>`).join('')}</select></div>
     <button class="btn wa block" data-x="share" style="margin-bottom:10px">לשלוח את האפליקציה למשפחה</button>
+    ${ADMIN || DEMO ? '<button class="btn sec block" data-x="visits" style="margin-bottom:10px">👁️ מי נכנס לאפליקציה</button>' : ''}
     <p class="muted small">איך מוסיפים למסך הבית: באייפון – כפתור השיתוף ואז "הוסף למסך הבית". באנדרואיד – שלוש הנקודות ואז "הוספה למסך הבית".</p>
     <div class="acts"><button class="btn" data-x="save">שמירה</button></div>`, (s) => {
     s.querySelector('[data-x="save"]').onclick = () => { me = s.querySelector('#w_me').value; localStorage.setItem(LS.me, me); closeSheet(); render(); };
+    const vb = s.querySelector('[data-x="visits"]'); if (vb) vb.onclick = visitsSheet;
     s.querySelector('[data-x="share"]').onclick = () => {
       const link = location.origin + location.pathname + '?k=' + TRIP_KEY;
       open('https://wa.me/?text=' + encodeURIComponent('⛷️ האפליקציה של טיול הסקי בבורוביץ – ציוד, תזכורות ויומן משותף:\n' + link), '_blank');
@@ -1300,6 +1345,7 @@ setInterval(() => { if (document.getElementById('snow') && document.visibilitySt
 initComposer();
 render();
 pull();
+logVisit();
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js');
 </script>
 </body>
