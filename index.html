@@ -632,6 +632,7 @@ function homeView() {
 
   return hero('סקי ב<span>בורוביץ</span> ⛷️', 'רוזנטל ושוורץ · ' + PEOPLE.length + ' נוסעים, 2 משפחות') + `
   <main class="wrap pull">
+    <section class="card"><div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px"><h3 style="margin:0">❄️ שלג ומזג אוויר</h3><span class="muted small">מתעדכן לבד</span></div><div id="snow"></div><div class="weather" id="weather"><span class="muted">טוען תחזית…</span></div></section>
     <section class="card">${countCard}</section>
     <section class="card">
       <div class="flights">
@@ -648,9 +649,6 @@ function homeView() {
 
     <div class="sec-title"><h2>תזכורות קרובות</h2><a class="link" href="#rem">לכל התזכורות</a></div>
     <section class="list">${rems.length ? rems.map(remRow).join('') : `<div class="empty">אין תזכורות פתוחות 🎉</div>`}</section>
-
-    <div class="sec-title"><h2>שלג ומזג אוויר</h2><span class="muted small">מתעדכן לבד</span></div>
-    <section class="card"><div id="snow"></div><div class="weather" id="weather"><span class="muted">טוען תחזית…</span></div></section>
 
     <div class="sec-title"><h2>מי נוסע</h2></div>
     <section class="card people">${HH.map(h => famBlock(h, p => `<span class="pchip">${avatar(p)}${esc(p.name)}</span>`)).join('')}</section>
