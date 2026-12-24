@@ -124,7 +124,7 @@ h1,h2,h3{margin:0;line-height:1.15}
 
 /* Nav */
 nav.tabs{position:fixed;bottom:0;left:0;right:0;background:rgba(255,255,255,.96);backdrop-filter:blur(10px);border-top:1px solid var(--line);z-index:30;padding-bottom:env(safe-area-inset-bottom)}
-nav.tabs .in{max-width:640px;margin:0 auto;display:grid;grid-template-columns:repeat(7,1fr)}
+nav.tabs .in{max-width:640px;margin:0 auto;display:grid;grid-template-columns:repeat(6,1fr)}
 nav.tabs button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 0 9px;font-size:10.5px;line-height:1.15;text-align:center;padding-left:1px;padding-right:1px;font-weight:700;color:var(--muted)}
 nav.tabs button svg{width:25px;height:25px}
 nav.tabs button.on{color:var(--accent)}
@@ -278,7 +278,6 @@ html,body{overflow-x:hidden}
   <button data-v="gear"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="7" width="16" height="13" rx="3"/><path d="M9 7V5a3 3 0 016 0v2M9 13l2 2 4-4"/></svg>ציוד</button>
   <button data-v="rem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0112 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 004 0"/></svg>תזכורות</button>
   <button data-v="journal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 012-2h12v18H6a2 2 0 01-2-2z"/><path d="M8 7h6M8 11h6"/></svg>יומן ותיעוד</button>
-  <button data-v="chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 01-11.6 7.1L4 20l1-4.6A8 8 0 1121 12z"/><path d="M8.5 11h7M8.5 14.5h4"/></svg>הודעות<i class="nbadge" id="chatBadge" hidden></i></button>
   <button data-v="exp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M7 15h3"/></svg>הוצאות</button>
   <button data-v="info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="10" r="3"/><path d="M12 21s-7-6-7-11a7 7 0 0114 0c0 5-7 11-7 11z"/></svg>האתר</button>
 </div></nav>
@@ -480,7 +479,7 @@ window.addEventListener('popstate', () => {
 });
 document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => go(b.dataset.v));
 /* הזזה באצבע בין המסכים. בעברית המסך הבא נמצא משמאל, אז מושכים ימינה כדי להתקדם */
-const TAB_ORDER = ['home', 'gear', 'rem', 'journal', 'chat', 'exp', 'info'];
+const TAB_ORDER = ['home', 'gear', 'rem', 'journal', 'exp', 'info'];
 let swipeFrom = null, slideDir = 0;
 document.addEventListener('touchstart', e => {
   const t = e.touches[0];
@@ -511,16 +510,8 @@ function render() {
   tabs.hidden = false;
   const main = view.split('/')[0];
   tabs.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === (main === 'summary' ? 'journal' : main)));
-  const views = { home: homeView, gear: gearView, rem: remView, journal: journalView, info: infoView, summary: summaryView, exp: expView, chat: chatView, game: chatView };
-  const chat = main === 'chat' || main === 'game', stay = chat && prevMain === 'chat' && !nearBottom();
-  if (chat) markSeen();
-  const n = unreadCount(), bd = document.getElementById('chatBadge'); bd.hidden = !n; bd.textContent = n > 9 ? '9+' : n;
-  tabs.querySelectorAll('button').forEach(b => { if (b.dataset.v === 'chat' && chat) b.classList.add('on'); });
-  document.getElementById('composer').hidden = !chat; document.body.classList.toggle('chatting', chat);
-  document.documentElement.style.setProperty('--navh', tabs.offsetHeight + 'px');
-  prevMain = chat ? 'chat' : main;
+  const views = { home: homeView, gear: gearView, rem: remView, journal: journalView, info: infoView, summary: summaryView, exp: expView };
   app.innerHTML = (views[main] || homeView)();
-  if (chat && !stay) setTimeout(chatBottom, 0);
   if (slideDir) { app.classList.remove('slide-l', 'slide-r'); void app.offsetWidth; app.classList.add(slideDir > 0 ? 'slide-r' : 'slide-l'); slideDir = 0; }
   bind();
 }
