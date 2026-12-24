@@ -625,6 +625,7 @@ function homeView() {
 
     <div class="sec-title"><h2>מי נוסע</h2></div>
     <section class="card people">${HH.map(h => famBlock(h, p => `<span class="pchip">${avatar(p)}${esc(p.name)}</span>`)).join('')}</section>
+    ${skiVideosHtml()}
   </main>`;
 }
 
