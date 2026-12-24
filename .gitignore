@@ -2,3 +2,5 @@ trip.sql
 media.sql
 admin.txt
 visits.sql
+push.sql
+trip-notify.ts
