@@ -120,6 +120,13 @@ h1,h2,h3{margin:0;line-height:1.15}
 .pill.soon{background:#e8f0ff;color:var(--blue)}
 .empty{padding:26px 16px;text-align:center;color:var(--muted)}
 
+.jnew{padding:14px}
+.jnew-h{display:flex;align-items:center;gap:8px;margin-bottom:10px;font-size:17px}
+.jnew textarea{width:100%;min-height:70px;resize:none;border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;font:inherit;font-size:16px;line-height:1.4;background:#fff}
+.jbtns{display:grid;grid-template-columns:1fr 1fr 1fr 1.2fr;gap:6px;margin-top:10px}
+.jb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:56px;border-radius:14px;background:var(--ice);color:var(--navy);font-size:22px;cursor:pointer}
+.jb span{font-size:12px;font-weight:700}
+.jbtns .btn{min-height:56px;padding:0 6px}
 .fab{position:fixed;left:max(16px,calc(50% - 304px));bottom:calc(98px + env(safe-area-inset-bottom));width:60px;height:60px;border-radius:20px;background:var(--accent);color:#fff;font-size:32px;font-weight:500;box-shadow:0 10px 26px rgba(255,90,31,.45);display:grid;place-items:center;z-index:20}
 
 /* Nav */
@@ -501,7 +508,7 @@ document.addEventListener('touchend', e => {
 }, { passive: true });
 
 function render() {
-  if (document.querySelector('.scrim')) { pendingRender = true; return; }
+  if (document.querySelector('.scrim') || (document.activeElement && document.activeElement.id === 'j_text')) { pendingRender = true; return; }
   pendingRender = false;
   const app = document.getElementById('app');
   const tabs = document.getElementById('tabs');
@@ -676,10 +683,70 @@ function journalView() {
   return hero('יומן ותיעוד 📸', 'כל אחד כותב ומעלה תמונות וסרטונים. בסוף יוצא סיכום הטיול') + `
   <main class="wrap pull">
     <div class="days">${DAYS.map(d => `<a class="dchip ${d.n === n ? 'on' : ''}" href="#journal/${d.n}"><div class="w">${weekday(d.date)}</div><div class="n">${fmtDate(d.date)}</div><div class="c">${counts(d.n) ? counts(d.n) + ' רשומות' : ''}</div></a>`).join('')}</div>
+    ${jComposer()}
     <section class="daybanner"><div class="small" style="opacity:.8">יום ${n} מתוך 5</div><h2>${esc(day.title)}</h2>${day.sub ? `<div class="small" style="opacity:.85;margin-top:4px">${esc(day.sub)}</div>` : ''}</section>
     ${entries.map(entryCard).join('') || `<section class="list"><div class="empty">${day.date > t ? 'היום הזה עוד לא הגיע. כשתגיעו – ספרו כאן מה היה ותעלו תמונות וסרטונים ✨' : 'עוד אין תיעוד ליום הזה. תהיו הראשונים!'}</div></section>`}
     <a class="btn sec block" href="#summary" style="margin:6px 0 20px">🏆 סיכום הטיול</a>
-  </main><button class="fab" data-act="addEntry" aria-label="תיעוד חדש">+</button>`;
+  </main>`;
+}
+/* חלון ההוספה יושב ישר על הדף. מה שכותבים ומעלים נשמר כאן, כדי שלא יימחק כשהמסך מתרענן */
+const jd = { text: '', media: [], busy: 0, status: '' };
+function jComposer() {
+  const p = personById(me);
+  return `<section class="card jnew"><div class="jnew-h">${p ? avatar(p) : ''}<b>מה היה היום?</b></div>
+    <textarea id="j_text" placeholder="הירידה הראשונה, מי נפל, מה אכלנו…">${esc(jd.text)}</textarea>
+    <div class="thumbs" id="j_thumbs"></div><div class="small" id="j_status" style="font-weight:700;color:var(--blue)"></div>
+    <div class="jbtns">
+      <label class="jb">📷<span>תמונה</span><input class="j_in" type="file" accept="image/*" capture="environment" hidden></label>
+      <label class="jb">🎬<span>סרטון</span><input class="j_in" type="file" accept="video/*" capture="environment" hidden></label>
+      <label class="jb">🖼️<span>מהגלריה</span><input class="j_in" type="file" accept="image/*,video/*" multiple hidden></label>
+      <button class="btn" id="j_save" type="button">פרסום</button>
+    </div></section>`;
+}
+function bindJournal() {
+  const ta = document.getElementById('j_text'); if (!ta) return;
+  const draw = () => {
+    const th = document.getElementById('j_thumbs'), st = document.getElementById('j_status'), sv = document.getElementById('j_save'); if (!th) return;
+    th.innerHTML = jd.media.map((m, i) => `<div class="th">${mediaHtml([m], '').replace(' controls', ' muted')}<button type="button" data-rm="${i}" aria-label="הסרה">×</button></div>`).join('');
+    th.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { jd.media.splice(+b.dataset.rm, 1); draw(); });
+    st.textContent = jd.status; sv.disabled = jd.busy > 0; sv.textContent = jd.busy > 0 ? 'מעלה…' : 'פרסום'; sv.style.opacity = jd.busy > 0 ? .6 : 1;
+  };
+  window.drawJ = draw; draw();
+  const grow = () => { ta.style.height = 'auto'; ta.style.height = Math.max(70, Math.min(220, ta.scrollHeight)) + 'px'; };
+  if (jd.text) grow();
+  ta.oninput = () => { jd.text = ta.value; grow(); };
+  ta.onblur = () => setTimeout(() => { if (pendingRender && document.activeElement !== document.getElementById('j_text')) render(); }, 400);
+  document.querySelectorAll('.j_in').forEach(inp => inp.onchange = async ev => {
+    const files = [...ev.target.files]; ev.target.value = '';
+    for (const f of files) {
+      const isVideo = f.type.startsWith('video/') || /\.(mov|mp4|webm)$/i.test(f.name);
+      if (isVideo && f.size > VIDEO_MAX) { toast('הסרטון "' + f.name + '" גדול מדי. עד 50MB, בערך דקה'); continue; }
+      jd.busy++; window.drawJ();
+      try {
+        if (isVideo) {
+          const type = f.type || (/\.mov$/i.test(f.name) ? 'video/quicktime' : 'video/mp4');
+          const ext = type === 'video/quicktime' ? 'mov' : type === 'video/webm' ? 'webm' : 'mp4';
+          const url = await uploadFile(f, ext, type, q => { jd.status = 'מעלה סרטון… ' + Math.round(q * 100) + '%'; window.drawJ(); });
+          jd.media.push({ type: 'video', url });
+        } else {
+          jd.status = 'מכין תמונה…'; window.drawJ();
+          const blob = await shrink(f);
+          const url = DEMO ? await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(blob); }) : await uploadFile(blob, 'jpg', 'image/jpeg', q => { jd.status = 'מעלה תמונה… ' + Math.round(q * 100) + '%'; window.drawJ(); });
+          jd.media.push({ type: 'image', url });
+        }
+      } catch (err) { toast(navigator.onLine ? 'ההעלאה נכשלה. נסו שוב' : 'אין אינטרנט. נסו שוב כשיש קליטה'); }
+      jd.busy--; jd.status = ''; window.drawJ();
+    }
+  });
+  document.getElementById('j_save').onclick = () => {
+    if (jd.busy > 0) return;
+    const text = (document.getElementById('j_text').value || '').trim();
+    if (!text && !jd.media.length) { document.getElementById('j_text').focus(); toast('כתבו משהו או הוסיפו תמונה'); return; }
+    const day = ui.day; document.getElementById('j_text').blur();
+    put('j_' + rid(), { t: 'jr', day, text, media: jd.media.slice(), who: me, ts: Date.now() });
+    jd.text = ''; jd.media = []; jd.status = '';
+    render(); toast('✓ נוסף ליומן');
+  };
 }
 /* קבצים בענן: תיקייה לפי המפתח, כך שרק מי שיש לו את הקישור יכול להעלות */
 const MEDIA_BASE = window.TRIP_CLOUD.url + '/storage/v1/object/public/trip-media/';
@@ -1198,6 +1265,7 @@ function bind() {
   });
   document.querySelectorAll('[data-rem]').forEach(b => b.onclick = () => { const r = get(b.dataset.rem); upd(b.dataset.rem, { done: !r.done, doneBy: !r.done ? me : '' }); });
   if (document.getElementById('weather')) loadWeather();
+  bindJournal();
 }
 
 /* ---------- מזג אוויר (Open-Meteo, חינם) ---------- */
